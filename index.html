@@ -13,14 +13,17 @@
 [data-theme=gray]{--bg:#d5d8de;--card:#eceef1;--line:#c0c5ce;--ink:#1f2430;--mut:#5d6572;--inp:#dfe2e8;--nav:#d5d8dee6;--glow:#ffffff55;--g:#0f9d71}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 70% -10%,var(--glow),transparent),var(--bg);color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit;color:inherit}
-.wrap{width:min(1040px,100% - 28px);margin:0 auto;padding:0 0 40px}
-nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wrap{width:min(1040px,100% - 28px);margin:0 auto;padding:0 0 40px}.wrap.chatp{padding-bottom:0}
+nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 nav .wrap{display:flex;align-items:center;gap:6px;padding:10px 0;overflow-x:auto}
+#tabs{display:flex;gap:2px}#btabs{display:none}
 .logo{font-weight:800;margin-right:auto;white-space:nowrap}.logo b{color:var(--a)}
-nav button{background:none;border:0;color:var(--mut);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button,#btabs button{background:none;border:0;color:var(--mut);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
 nav button.on,nav button:hover{background:var(--card);color:var(--ink)}
+.bg{background:var(--r);color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 6px;margin-left:5px;font-style:normal}
+.o2{display:none}
 .ctl select{width:auto;margin:0 0 0 4px;padding:6px;font-size:12px}
-.hero{padding:54px 0 26px}.hero small{color:var(--g);letter-spacing:.18em;font-weight:800;font-size:11px}
+.hero{padding:44px 0 22px}.hero small{color:var(--g);letter-spacing:.18em;font-weight:800;font-size:11px}
 .hero h1{font-size:clamp(36px,8vw,68px);margin:8px 0;letter-spacing:-.04em;line-height:1}
 .hero p{color:var(--mut);max-width:540px;line-height:1.5}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -34,22 +37,78 @@ input,textarea,select{width:100%;background:var(--inp);border:1px solid var(--li
 input:focus,textarea:focus{border-color:var(--a)}label{font-size:12px;font-weight:700;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--mut);font-size:11px;letter-spacing:.1em}.today{background:#6d7cff1c}.scroll{overflow-x:auto}
-.bar{height:8px;background:var(--inp);border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--a)}
+td.curl{background:#33d6a030;box-shadow:inset 0 0 0 1px var(--g)}th.clk{cursor:pointer}
+.bar{height:8px;background:var(--inp);border-radius:6px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--a)}
 .opt{display:block;width:100%;text-align:left;background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:8px;cursor:pointer}
 .opt.my{border-color:var(--g)}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.tag{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--line);color:var(--mut)}
-h2.sec{margin:34px 0 14px}
+.tag{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--line);color:var(--mut);display:inline-block}.tag.mine{background:var(--a);color:#fff}
+h2.sec{margin:30px 0 14px}.pax{display:flex;flex-wrap:wrap;gap:6px}
 #login{display:grid;place-items:center;min-height:100vh;padding:16px}#login .card{width:min(380px,100%)}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:9;max-width:90%}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:99;max-width:90%}
+/* расписание */
+.seg{display:inline-flex;background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{background:none;border:0;padding:6px 14px;border-radius:8px;font-weight:700;color:var(--mut);cursor:pointer}.seg button.on{background:var(--a);color:#fff}
+.wkn{display:flex;align-items:center;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.chip{flex:1;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;cursor:pointer;color:var(--mut);font-weight:700;font-size:13px}
+.chip b{color:var(--ink);font-size:15px}.chip.on{background:var(--a);border-color:var(--a);color:#fff}.chip.on b{color:#fff}
+.dot{position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--g)}.dot.r{right:19px;background:var(--r)}
+.ls{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card)}
+.card .ls{background:var(--inp)}
+.ls.cur{border-color:var(--g);background:#33d6a014}.ls.past{opacity:.45}
+.lt{display:flex;flex-direction:column;width:44px;text-align:center;font-size:13px;flex:none}.lt small{color:var(--mut)}
+.ln{width:28px;height:28px;border-radius:9px;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.lc{flex:1;min-width:0}
+/* автобус */
 .bus{max-width:420px;margin:12px auto 0;border:2px solid var(--line);border-radius:40px 40px 16px 16px;padding:10px 6px 12px}
 .front{text-align:center;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.12em;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.sg{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(16,30px);gap:4px;padding:0 12px}
-.seat{border:1px solid #33d6a077;background:#33d6a022;color:var(--g);border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;padding:0}
-.seat.busy{background:#ff6b7a22;border-color:#ff6b7a77;color:var(--r)}.seat.me{background:#ff6b7a22;border-color:#ff6b7a77;color:var(--r);box-shadow:0 0 0 2px var(--a)}
+.sg{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(16,32px);gap:4px;padding:0 12px}
+.seat{border:1px solid #33d6a077;background:#33d6a022;color:var(--g);border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;padding:0;touch-action:manipulation}
+.seat.busy{background:#ff6b7a22;border-color:#ff6b7a77;color:var(--r)}
+.seat.me{background:var(--a);border-color:var(--a);color:#fff}
 .ft{display:grid;place-items:center;font-size:8px;font-weight:800;color:var(--mut);border:1px dashed var(--line);border-radius:5px}
-.msg{margin:8px 0;max-width:80%;background:var(--inp);padding:8px 12px;border-radius:12px}.msg.me{margin-left:auto;background:#6d7cff33}
-.msg b{font-size:12px}.msg small{color:var(--mut);margin-left:6px}.msg p{margin:3px 0 0;word-break:break-word}
+/* мессенджер */
+.ms{display:grid;grid-template-columns:330px 1fr;height:calc(100dvh - 100px);min-height:420px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lst{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.ls0{padding:10px 12px;border-bottom:1px solid var(--line)}.ls0 input{margin:0}
+#dl{overflow:auto;flex:1}
+.dl{display:flex;gap:11px;padding:10px 12px;cursor:pointer;align-items:center}.dl:hover,.dl.on{background:var(--inp)}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:18px}
+.dm{flex:1;min-width:0}.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt{font-size:12px;flex:none}.pv{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{background:var(--a);color:#fff;border-radius:12px;min-width:20px;padding:1px 6px;font-size:12px;font-weight:800;text-align:center;flex:none}
+.cv{display:flex;flex-direction:column;min-height:0;min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.ch .av{width:38px;height:38px;font-size:15px}.back{display:none;background:none;border:0;font-size:28px;line-height:1;color:var(--a);cursor:pointer;padding:0 6px}
+.cm{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.bb{align-self:flex-start;max-width:min(78%,520px);padding:7px 11px 5px;border-radius:16px 16px 16px 5px;background:var(--inp);word-break:break-word;white-space:pre-wrap;line-height:1.4}
+.bb.me{align-self:flex-end;background:var(--a);color:#fff;border-radius:16px 16px 5px 16px}
+.bb.f{margin-top:6px}.who{font-size:12px;font-weight:800;margin-bottom:2px}
+.tm{font-size:10px;opacity:.65;float:right;margin:6px 0 0 10px}.x{cursor:pointer;margin-left:4px}
+.ds{align-self:center;background:var(--inp);color:var(--mut);font-size:12px;padding:3px 11px;border-radius:12px;margin:10px 0 4px}
+.cf{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line);align-items:flex-end}
+.cf textarea{margin:0;resize:none;max-height:120px;border-radius:18px;padding:10px 14px}
+.snd{width:44px;height:44px;border-radius:50%;border:0;background:var(--a);color:#fff;font-size:18px;cursor:pointer;flex:none}
 [hidden]{display:none!important}
+/* телефон */
+@media(max-width:700px){
+ .wrap{width:calc(100% - 20px)}
+ nav .wrap{padding:8px 0;gap:4px}#tabs{display:none}
+ .o1{display:none}.o2{display:inline;font-size:18px}#outb{padding:6px 8px}
+ .ctl select{padding:5px;font-size:12px}
+ #btabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+ #btabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;padding:4px 0;position:relative;border-radius:10px}
+ #btabs .ic{font-size:21px;line-height:1}#btabs .lb{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ #btabs button.on{color:var(--a)}#btabs .bg{position:absolute;top:-2px;left:54%;margin:0}
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .hero{padding:24px 0 12px}.card{padding:15px;border-radius:14px}.grid{grid-template-columns:1fr}
+ input,textarea,select{font-size:16px}table{font-size:13px}td,th{padding:7px 5px}
+ .sg{padding:0 2px;grid-template-rows:repeat(16,36px)}.bus{max-width:100%}
+ h2.sec{margin:20px 0 10px}
+ .ms{grid-template-columns:1fr;height:calc(100dvh - 128px - env(safe-area-inset-bottom));min-height:0;border-radius:12px;margin-top:8px}
+ .ms.conv .lst{display:none}.ms:not(.conv) .cv{display:none}.back{display:block}
+ .bb{max-width:86%}#toast{bottom:90px}
+}
 </style>
 </head>
 <body>
@@ -57,20 +116,28 @@ h2.sec{margin:34px 0 14px}
 <div id="app" hidden>
   <nav><div class="wrap"><div class="logo">Класс <b>7.C</b></div><span id="tabs"></span><span class="ctl" id="ctl"></span><button id="outb" onclick="logout()"></button></div></nav>
   <div class="wrap" id="v"></div>
+  <div id="btabs"></div>
 </div>
 <div id="toast"></div>
 <script>
 const URL_="https://fjndxzblhhklmichckka.supabase.co",KEY="sb_publishable_Af780eCTmG38Q3VK6JWFFw_ORNS-ihH";
 const S=supabase.createClient(URL_,KEY);
 const D={
-et:{home:"Avaleht",sched:"Tunniplaan",info:"Info",polls:"Hääletus",trip:"Reisid",chat:"Vestlus",adm:"Admin",out:"Logi välja",usr:"Kasutajanimi",pw:"Parool",inBtn:"Logi sisse",noReg:"Registreerimist pole — konto loob administraator.",hi:"TERE TULEMAST",sub:"Tunniplaan, uudised, hääletused ja klassi info ühes kohas.",next:"JÄRGMINE TUND",now:"PRAEGU KÄIB",left:"Tunni lõpuni",startsAt:"Algus",via:"Alguseni",today:"TÄNA",noToday:"Täna tunde pole.",news:"Uudised",noNews:"Uudiseid pole.",noSched:"Tunniplaan on täitmata.",official:"Edupage tunniplaan →",noInfo:"Infot pole lisatud.",newPoll:"Uus hääletus",q:"Küsimus",opts:"Valikud (igaüks eraldi real)",create:"Loo",open:"avatud",closed:"suletud",close:"Sulge",reopen:"Ava",del:"Kustuta",pv:"Hääleta, et näha tulemusi",total:"Hääli kokku",noPolls:"Hääletusi pole.",free:"vaba",busy:"hõivatud",mine:"minu koht",plan:"Bussi plaan",front:"BUSSI ESIOSA",toilet:"WC",noTrip:"Reisi infot pole.",free2:"Vabasta koht?",send:"Saada",msg:"Kirjuta sõnum…",noMsg:"Sõnumeid pole.",save:"Salvesta",saved:"Salvestatud",users:"Kasutajad",name:"Nimi",role:"Roll",pass:"Parool",delQ:"Kustutada?",tom:"homme",later:"hiljem",units:["p","t","min"],days:["E","T","K","N","R"],infoL:"Klassi info",newsL:"Uudised avalehel",tripL:"Reisi info",bells:"Kellad (HH:MM-HH:MM)",hint:"Üks tund = üks rida: Aine | Õpetaja | Kabinet (tühi rida = aken).",chk:"Kontrolli andmebaasi",rs:"Tühjenda kohad",newU:"Uus kasutaja",full:"Nimi ja perekonnanimi",st:"Õpilane",te:"Õpetaja",ad:"Admin",pwNew:"Uus parool (min 4):",ok:"Valmis",tabs:"Vahelehed (nähtavad kõigile)",took:"Koht {n} on nüüd sinu",freedm:"Koht {n} vabastatud",te2:"Õpetaja",rm:"Kabinet",cx:"Ära jäetud",sb2:"Asendus",chg:"Asendused ja tühistamised",dt:"Kuupäev",ln:"Tund nr",ty:"Tüüp",add:"Lisa",sbj:"Aine",exp:"Seanss aegus — logi uuesti sisse",dk:"Tume",lt:"Hele",gr:"Hall"},
-ru:{home:"Главная",sched:"Расписание",info:"Информация",polls:"Голосование",trip:"Поездки",chat:"Чат",adm:"Админ-панель",out:"Выйти",usr:"Логин (kasutajanimi)",pw:"Пароль (parool)",inBtn:"Войти",noReg:"Регистрации нет — аккаунт создаёт администратор.",hi:"ДОБРО ПОЖАЛОВАТЬ",sub:"Расписание, новости, голосования и информация класса в одном месте.",next:"СЛЕДУЮЩИЙ УРОК",now:"СЕЙЧАС ИДЁТ",left:"До конца урока",startsAt:"Начало",via:"До начала",today:"СЕГОДНЯ",noToday:"Сегодня уроков нет.",news:"Новости",noNews:"Новостей нет.",noSched:"Расписание не заполнено.",official:"Расписание на Edupage →",noInfo:"Информация не добавлена.",newPoll:"Новое голосование",q:"Вопрос",opts:"Варианты (каждый с новой строки)",create:"Создать",open:"открыто",closed:"закрыто",close:"Закрыть",reopen:"Открыть",del:"Удалить",pv:"Проголосуй, чтобы увидеть результаты",total:"Всего голосов",noPolls:"Голосований нет.",free:"свободно",busy:"занято",mine:"моё место",plan:"План автобуса",front:"ПЕРЕД АВТОБУСА",toilet:"ТУАЛЕТ",noTrip:"Информации о поездке нет.",free2:"Освободить место?",send:"Отправить",msg:"Напиши сообщение…",noMsg:"Сообщений нет.",save:"Сохранить",saved:"Сохранено",users:"Пользователи",name:"Имя",role:"Роль",pass:"Пароль",delQ:"Удалить?",tom:"завтра",later:"позже",units:["дн.","ч","мин"],days:["Пн","Вт","Ср","Чт","Пт"],infoL:"Информация о классе",newsL:"Новости на главной",tripL:"Информация о поездке",bells:"Звонки (ЧЧ:ММ-ЧЧ:ММ)",hint:"Один урок = одна строка: Предмет | Учитель | Кабинет (пустая строка — окно).",chk:"Проверить базу данных",rs:"Сбросить места",newU:"Создать пользователя",full:"Имя и фамилия",st:"Ученик",te:"Учитель",ad:"Админ",pwNew:"Новый пароль (от 4):",ok:"Готово",tabs:"Вкладки (видны всем)",took:"Место {n} теперь твоё",freedm:"Место {n} освобождено",te2:"Учитель",rm:"Кабинет",cx:"Отменено",sb2:"Замена",chg:"Замены и отмены",dt:"Дата",ln:"№ урока",ty:"Тип",add:"Добавить",sbj:"Предмет",exp:"Сессия истекла — войди снова",dk:"Тёмная",lt:"Белая",gr:"Серая"},
-en:{home:"Home",sched:"Timetable",info:"Info",polls:"Polls",trip:"Trips",chat:"Chat",adm:"Admin panel",out:"Log out",usr:"Username",pw:"Password",inBtn:"Log in",noReg:"No sign-up — the admin creates accounts.",hi:"WELCOME",sub:"Timetable, news, polls and class info in one place.",next:"NEXT LESSON",now:"IN PROGRESS",left:"Until end of lesson",startsAt:"Starts",via:"Starts in",today:"TODAY",noToday:"No lessons today.",news:"News",noNews:"No news.",noSched:"Timetable is empty.",official:"Edupage timetable →",noInfo:"No info yet.",newPoll:"New poll",q:"Question",opts:"Options (one per line)",create:"Create",open:"open",closed:"closed",close:"Close",reopen:"Open",del:"Delete",pv:"Vote to see results",total:"Total votes",noPolls:"No polls.",free:"free",busy:"taken",mine:"my seat",plan:"Bus plan",front:"FRONT OF BUS",toilet:"WC",noTrip:"No trip info.",free2:"Free this seat?",send:"Send",msg:"Write a message…",noMsg:"No messages.",save:"Save",saved:"Saved",users:"Users",name:"Name",role:"Role",pass:"Password",delQ:"Delete?",tom:"tomorrow",later:"later",units:["d","h","min"],days:["Mon","Tue","Wed","Thu","Fri"],infoL:"Class info",newsL:"News on home page",tripL:"Trip info",bells:"Bell times (HH:MM-HH:MM)",hint:"One lesson per line: Subject | Teacher | Room (empty line = free period).",chk:"Check database",rs:"Reset seats",newU:"Create user",full:"Full name",st:"Student",te:"Teacher",ad:"Admin",pwNew:"New password (min 4):",ok:"Done",tabs:"Tabs (visible to everyone)",took:"Seat {n} is now yours",freedm:"Seat {n} freed",te2:"Teacher",rm:"Room",cx:"Cancelled",sb2:"Substitution",chg:"Substitutions & cancellations",dt:"Date",ln:"Lesson #",ty:"Type",add:"Add",sbj:"Subject",exp:"Session expired — log in again",dk:"Dark",lt:"Light",gr:"Gray"}};
-let L=localStorage.getItem("l7c")||"et",TH=localStorage.getItem("th7c")||"dark",T=localStorage.getItem("t7c"),ME=null,C={},page="home",tm,SEATS=new Map();
+et:{home:"Avaleht",sched:"Tunniplaan",info:"Info",polls:"Hääletus",trip:"Reisid",chat:"Vestlus",adm:"Admin",out:"Logi välja",usr:"Kasutajanimi",pw:"Parool",inBtn:"Logi sisse",noReg:"Registreerimist pole — konto loob administraator.",hi:"TERE TULEMAST",sub:"Tunniplaan, uudised, hääletused ja klassi info ühes kohas.",next:"JÄRGMINE TUND",now:"PRAEGU KÄIB",left:"Tunni lõpuni",startsAt:"Algus",via:"Alguseni",today:"TÄNA",noToday:"Täna tunde pole.",news:"Uudised",noNews:"Uudiseid pole.",noSched:"Tunniplaan on täitmata.",official:"Edupage tunniplaan →",noInfo:"Infot pole lisatud.",newPoll:"Uus hääletus",q:"Küsimus",opts:"Valikud (igaüks eraldi real)",create:"Loo",open:"avatud",closed:"suletud",close:"Sulge",reopen:"Ava",del:"Kustuta",pv:"Hääleta, et näha tulemusi",total:"Hääli kokku",noPolls:"Hääletusi pole.",free:"vaba",busy:"hõivatud",mine:"minu koht",plan:"Bussi plaan",front:"BUSSI ESIOSA",toilet:"WC",noTrip:"Reisi infot pole.",free2:"Vabasta koht?",send:"Saada",msg:"Kirjuta sõnum…",noMsg:"Sõnumeid pole.",allChat:"Üldvestlus",save:"Salvesta",saved:"Salvestatud",users:"Kasutajad",name:"Nimi",role:"Roll",pass:"Parool",delQ:"Kustutada?",tom:"homme",later:"hiljem",units:["p","t","min"],days:["E","T","K","N","R"],infoL:"Klassi info",newsL:"Uudised avalehel",tripL:"Reisi info",bells:"Kellad (HH:MM-HH:MM)",hint:"Üks tund = üks rida: Aine | Õpetaja | Kabinet (tühi rida = aken).",chk:"Kontrolli andmebaasi",rs:"Tühjenda kohad",newU:"Uus kasutaja",full:"Nimi ja perekonnanimi",st:"Õpilane",te:"Õpetaja",ad:"Admin",pwNew:"Uus parool (min 4):",ok:"Valmis",tabs:"Vahelehed (nähtavad kõigile)",took:"Koht {n} on nüüd sinu",freedm:"Koht {n} vabastatud",te2:"Õpetaja",rm:"Kabinet",cx:"Ära jäetud",sb2:"Asendus",chg:"Asendused ja tühistamised",dt:"Kuupäev",ln:"Tund nr",ty:"Tüüp",add:"Lisa",sbj:"Aine",exp:"Seanss aegus — logi uuesti sisse",dk:"Tume",lt:"Hele",gr:"Hall"},
+ru:{home:"Главная",sched:"Расписание",info:"Информация",polls:"Голосование",trip:"Поездки",chat:"Чат",adm:"Админ-панель",out:"Выйти",usr:"Логин (kasutajanimi)",pw:"Пароль (parool)",inBtn:"Войти",noReg:"Регистрации нет — аккаунт создаёт администратор.",hi:"ДОБРО ПОЖАЛОВАТЬ",sub:"Расписание, новости, голосования и информация класса в одном месте.",next:"СЛЕДУЮЩИЙ УРОК",now:"СЕЙЧАС ИДЁТ",left:"До конца урока",startsAt:"Начало",via:"До начала",today:"СЕГОДНЯ",noToday:"Сегодня уроков нет.",news:"Новости",noNews:"Новостей нет.",noSched:"Расписание не заполнено.",official:"Расписание на Edupage →",noInfo:"Информация не добавлена.",newPoll:"Новое голосование",q:"Вопрос",opts:"Варианты (каждый с новой строки)",create:"Создать",open:"открыто",closed:"закрыто",close:"Закрыть",reopen:"Открыть",del:"Удалить",pv:"Проголосуй, чтобы увидеть результаты",total:"Всего голосов",noPolls:"Голосований нет.",free:"свободно",busy:"занято",mine:"моё место",plan:"План автобуса",front:"ПЕРЕД АВТОБУСА",toilet:"ТУАЛЕТ",noTrip:"Информации о поездке нет.",free2:"Освободить место?",send:"Отправить",msg:"Напиши сообщение…",noMsg:"Сообщений нет.",allChat:"Общий чат",save:"Сохранить",saved:"Сохранено",users:"Пользователи",name:"Имя",role:"Роль",pass:"Пароль",delQ:"Удалить?",tom:"завтра",later:"позже",units:["дн.","ч","мин"],days:["Пн","Вт","Ср","Чт","Пт"],infoL:"Информация о классе",newsL:"Новости на главной",tripL:"Информация о поездке",bells:"Звонки (ЧЧ:ММ-ЧЧ:ММ)",hint:"Один урок = одна строка: Предмет | Учитель | Кабинет (пустая строка — окно).",chk:"Проверить базу данных",rs:"Сбросить места",newU:"Создать пользователя",full:"Имя и фамилия",st:"Ученик",te:"Учитель",ad:"Админ",pwNew:"Новый пароль (от 4):",ok:"Готово",tabs:"Вкладки (видны всем)",took:"Место {n} теперь твоё",freedm:"Место {n} освобождено",te2:"Учитель",rm:"Кабинет",cx:"Отменено",sb2:"Замена",chg:"Замены и отмены",dt:"Дата",ln:"№ урока",ty:"Тип",add:"Добавить",sbj:"Предмет",exp:"Сессия истекла — войди снова",dk:"Тёмная",lt:"Белая",gr:"Серая"},
+en:{home:"Home",sched:"Timetable",info:"Info",polls:"Polls",trip:"Trips",chat:"Chat",adm:"Admin panel",out:"Log out",usr:"Username",pw:"Password",inBtn:"Log in",noReg:"No sign-up — the admin creates accounts.",hi:"WELCOME",sub:"Timetable, news, polls and class info in one place.",next:"NEXT LESSON",now:"IN PROGRESS",left:"Until end of lesson",startsAt:"Starts",via:"Starts in",today:"TODAY",noToday:"No lessons today.",news:"News",noNews:"No news.",noSched:"Timetable is empty.",official:"Edupage timetable →",noInfo:"No info yet.",newPoll:"New poll",q:"Question",opts:"Options (one per line)",create:"Create",open:"open",closed:"closed",close:"Close",reopen:"Open",del:"Delete",pv:"Vote to see results",total:"Total votes",noPolls:"No polls.",free:"free",busy:"taken",mine:"my seat",plan:"Bus plan",front:"FRONT OF BUS",toilet:"WC",noTrip:"No trip info.",free2:"Free this seat?",send:"Send",msg:"Write a message…",noMsg:"No messages.",allChat:"Group chat",save:"Save",saved:"Saved",users:"Users",name:"Name",role:"Role",pass:"Password",delQ:"Delete?",tom:"tomorrow",later:"later",units:["d","h","min"],days:["Mon","Tue","Wed","Thu","Fri"],infoL:"Class info",newsL:"News on home page",tripL:"Trip info",bells:"Bell times (HH:MM-HH:MM)",hint:"One lesson per line: Subject | Teacher | Room (empty line = free period).",chk:"Check database",rs:"Reset seats",newU:"Create user",full:"Full name",st:"Student",te:"Teacher",ad:"Admin",pwNew:"New password (min 4):",ok:"Done",tabs:"Tabs (visible to everyone)",took:"Seat {n} is now yours",freedm:"Seat {n} freed",te2:"Teacher",rm:"Room",cx:"Cancelled",sb2:"Substitution",chg:"Substitutions & cancellations",dt:"Date",ln:"Lesson #",ty:"Type",add:"Add",sbj:"Subject",exp:"Session expired — log in again",dk:"Dark",lt:"Light",gr:"Gray"}};
+const X={
+et:{manage:"Haldus",win:"Aken",dayV:"Päev",weekV:"Nädal",todayB:"Täna",td:"Täna",yday:"Eile",you:"Sina",search:"Otsi",mem:"liiget",lessonsN:"Tunde",pax:"Reisijad",newMsgs:"Uued sõnumid",schedL:"Tunniplaan ja kellad"},
+ru:{manage:"Управление",win:"Окно",dayV:"День",weekV:"Неделя",todayB:"Сегодня",td:"Сегодня",yday:"Вчера",you:"Вы",search:"Поиск",mem:"участников",lessonsN:"Уроков",pax:"Пассажиры",newMsgs:"Новые сообщения",schedL:"Расписание и звонки"},
+en:{manage:"Manage",win:"Free period",dayV:"Day",weekV:"Week",todayB:"Today",td:"Today",yday:"Yesterday",you:"You",search:"Search",mem:"members",lessonsN:"Lessons",pax:"Passengers",newMsgs:"New messages",schedL:"Timetable & bells"}};
+for(const l in X)Object.assign(D[l],X[l]);
+let L=localStorage.getItem("l7c")||"et",TH=localStorage.getItem("th7c")||"dark",T=localStorage.getItem("t7c"),ME=null,C={},page="home",tm,SEATS=new Map(),SB=0,LASTSEAT=null,
+ SV=localStorage.getItem("sv7c")||(innerWidth<=700?"day":"week"),SD=null,WK=0,PEER=null,DLG={general:null,users:[]},UNREAD=0,SEARCH="",LASTSIG="",RD={};
 const t=k=>D[L][k]??D.en[k]??k,$=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const BELLS=["08:15-09:00","09:10-09:55","10:15-11:00","11:20-12:05","12:25-13:10","13:20-14:05","14:15-15:00"],staff=()=>ME&&["admin","teacher"].includes(ME.role);
+const IC={home:"🏠",sched:"📅",info:"ℹ️",polls:"🗳️",trip:"🚌",chat:"💬",manage:"✏️",admin:"⚙️"};
 const roleN=r=>t({student:"st",teacher:"te",admin:"ad"}[r]);
-function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(tm);tm=setTimeout(()=>e.style.display="none",9000)}
+function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(tm);tm=setTimeout(()=>e.style.display="none",4500)}
 async function rpc(n,a={}){const{data,error}=await S.rpc(n,n==="login"?a:{t:T,...a});if(error)throw new Error(error.message+(error.details?" — "+error.details:"")+(error.hint?" — "+error.hint:"")+(error.code&&error.code!=="P0001"?` [${n}: ${error.code}]`:""));return data}
 async function run(f,loud){try{await f()}catch(e){console.error(e);if(e.message.includes("Не авторизован")){await logout();toast(t("exp"));return}loud?alert(e.message):toast(e.message)}}
 function ctl(){return`<span class="ctl"><select onchange="setL(this.value)">${["et","ru","en"].map(x=>`<option value="${x}" ${x==L?"selected":""}>${x.toUpperCase()}</option>`).join("")}</select><select onchange="setTh(this.value)">${[["dark","dk"],["light","lt"],["gray","gr"]].map(([v,k])=>`<option value="${v}" ${v==TH?"selected":""}>${t(k)}</option>`).join("")}</select></span>`}
@@ -78,28 +145,56 @@ function setL(v){L=v;localStorage.setItem("l7c",v);document.documentElement.lang
 function setTh(v){TH=v;localStorage.setItem("th7c",v);document.documentElement.dataset.theme=v}
 function loginUI(){$("login").innerHTML=`<form class="card" onsubmit="doLogin(event)"><div class="row"><div class="k">7.C</div>${ctl()}</div><h2>${t("inBtn")}</h2><label>${t("usr")}</label><input id="lu" autocomplete="username" required><label>${t("pw")}</label><input id="lp" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">${t("inBtn")}</button><p class="mut" style="font-size:12px">${t("noReg")}</p></form>`}
 async function doLogin(e){e.preventDefault();run(async()=>{const r=await rpc("login",{u:$("lu").value,p:$("lp").value});T=r.token;localStorage.setItem("t7c",T);await boot()})}
-async function logout(){try{await rpc("logout")}catch{}localStorage.removeItem("t7c");T=null;ME=null;$("app").hidden=true;$("login").hidden=false;loginUI()}
-async function boot(){try{ME=await rpc("me");C=await rpc("content_get");$("login").hidden=true;$("app").hidden=false;go(page)}catch{localStorage.removeItem("t7c");T=null;$("login").hidden=false;$("app").hidden=true;loginUI()}}
-function go(p){if(p!=="home"&&p!=="admin"&&C.tabs&&C.tabs[p]===false&&ME.role!=="admin")p="home";page=p;clearInterval(window.iv);clearInterval(window.cv);const tb=[["home","home"],["sched","sched"],["info","info"],["polls","polls"],["trip","trip"],["chat","chat"]];if(ME.role==="admin")tb.push(["admin","adm"]);
-  $("tabs").innerHTML=tb.filter(([k])=>ME.role==="admin"||!(C.tabs&&C.tabs[k]===false)).map(([k,n])=>`<button class="${k===page?"on":""}" onclick="go('${k}')">${t(n)}${C.tabs&&C.tabs[k]===false?" 🔒":""}</button>`).join("");$("ctl").innerHTML=ctl();$("outb").textContent=t("out");
-  ({home,sched,info,polls,trip,chat,admin}[p])();scrollTo(0,0)}
+async function logout(){clearInterval(window.ub);try{await rpc("logout")}catch{}localStorage.removeItem("t7c");T=null;ME=null;UNREAD=0;PEER=null;RD={};$("app").hidden=true;$("login").hidden=false;loginUI()}
+async function boot(){try{ME=await rpc("me");C=await rpc("content_get");$("login").hidden=true;$("app").hidden=false;go(page);pollUnread();clearInterval(window.ub);window.ub=setInterval(pollUnread,8000)}catch{localStorage.removeItem("t7c");T=null;$("login").hidden=false;$("app").hidden=true;loginUI()}}
+function drawTabs(){const tb=[["home","home"],["sched","sched"],["info","info"],["polls","polls"],["trip","trip"],["chat","chat"]];if(ME.role==="teacher")tb.push(["manage","manage"]);if(ME.role==="admin")tb.push(["admin","adm"]);
+  const lock=k=>C.tabs&&C.tabs[k]===false,vis=tb.filter(([k])=>ME.role==="admin"||!lock(k)),
+  h=m=>vis.map(([k,n])=>`<button class="${k===page?"on":""}" onclick="go('${k}')">${m?`<span class="ic">${IC[k]}</span>`:""}<span class="lb">${t(n)}</span>${k==="chat"&&UNREAD?`<i class="bg">${UNREAD>99?"99+":UNREAD}</i>`:""}${lock(k)?" 🔒":""}</button>`).join("");
+  $("tabs").innerHTML=h(0);$("btabs").innerHTML=h(1)}
+function go(p){if(!["home","admin","manage"].includes(p)&&C.tabs&&C.tabs[p]===false&&ME.role!=="admin")p="home";if(p==="admin"&&ME.role!=="admin")p="home";if(p==="manage"&&ME.role!=="teacher")p="home";
+  page=p;["iv","cv","cv2"].forEach(k=>clearInterval(window[k]));$("v").className="wrap"+(p==="chat"?" chatp":"");drawTabs();$("ctl").innerHTML=ctl();$("outb").innerHTML=`<span class="o1">${t("out")}</span><span class="o2">⎋</span>`;
+  ({home,sched,info,polls,trip,chat,admin,manage}[p])();scrollTo(0,0)}
 
-/* время */
+/* время и уроки */
 const bells=()=>(C.bells&&C.bells.length?C.bells:BELLS).map(b=>b.split("-").map(x=>{const[h,m]=x.trim().split(":");return +h*60+ +m}));
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 function tallinn(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Tallinn",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()),g=k=>p.find(x=>x.type===k).value;return{d:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")),m:(+g("hour"))%24*60+ +g("minute"),iso:`${g("year")}-${g("month")}-${g("day")}`}}
 const addDays=(iso,k)=>{const x=new Date(iso+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10)};
+const curIdx=()=>{const{m}=tallinn();return bells().findIndex(([a,e])=>m>=a&&m<e)};
 const P=v=>{const[a,b,c]=String(v||"").split("|").map(x=>x.trim());return{s:a||"",te:b||"",r:c||""}};
 function eff(iso,di,i){const b=P(((C.schedule||[])[di]||[])[i]),c=(C.changes||[]).find(x=>x.d===iso&&x.n===i+1);if(!c)return{...b,st:""};if(c.k==="cancel")return{...b,st:"cancel"};return{s:c.s||b.s,te:c.te||b.te,r:c.r||b.r,st:"sub"}}
 const lh=x=>x.s?`<span style="${x.st==="cancel"?"text-decoration:line-through;opacity:.6":""}">${esc(x.s)}</span>${x.st?` <span class="tag" style="color:var(${x.st==="cancel"?"--r":"--g"})">${t(x.st==="cancel"?"cx":"sb2")}</span>`:""}${x.te||x.r?`<br><small class="mut">${esc([x.te,x.r].filter(Boolean).join(" · "))}</small>`:""}`:"";
 const fmt=m=>{const u=t("units");return m>=1440?`${Math.floor(m/1440)} ${u[0]} ${Math.floor(m%1440/60)} ${u[1]}`:m>=60?`${Math.floor(m/60)} ${u[1]} ${m%60} ${u[2]}`:`${m} ${u[2]}`};
+const lrow=(x,i,B,s={})=>{const[a,e]=B[i]||[0,0],{m}=tallinn();return`<div class="ls${s.cur?" cur":""}${s.past?" past":""}"><div class="lt"><b>${hm(a)}</b><small>${hm(e)}</small></div><div class="ln">${i+1}</div><div class="lc">${x.s?lh(x):`<span class="mut">— ${t("win")} —</span>`}${s.cur?`<div class="bar"><i style="width:${Math.min(100,Math.max(0,(m-a)/(e-a)*100))}%;background:var(--g)"></i></div><small class="mut">${t("left")}: ${fmt(e-m)}</small>`:""}</div></div>`};
 function next(){const{d,m,iso}=tallinn(),B=bells();for(let k=0;k<8;k++){const day=(d+k)%7;if(day<1||day>5)continue;const dt=addDays(iso,k);for(let i=0;i<B.length;i++){const x=eff(dt,day-1,i);if(!x.s||x.st==="cancel")continue;const[a,e]=B[i];if(k==0&&m>=e)continue;return k==0&&m>=a?{cur:1,x,left:e-m,i}:{x,left:k*1440+a-m,i,k,start:a}}}return null}
-function nextHTML(){const n=next();if(!n)return`<div class="k">7.C</div><div class="big">—</div><p class="mut">${t("noSched")}</p>`;const st=n.start!=null?`${String(Math.floor(n.start/60)).padStart(2,"0")}:${String(n.start%60).padStart(2,"0")}`:"",dt=[n.x.te,n.x.r].filter(Boolean).join(" · "),sb=n.x.st?` <span class="tag">${t("sb2")}</span>`:"";
-  return n.cur?`<div class="k">${t("now")} · ${n.i+1}</div><div class="big">${esc(n.x.s)}</div><p class="mut">${esc(dt)}${sb}<br>${t("left")}: <b style="color:var(--ink)">${fmt(n.left)}</b></p>`:`<div class="k">${t("next")} · ${n.i+1}${n.k?" · "+(n.k==1?t("tom"):t("later")):""}</div><div class="big">${esc(n.x.s)}</div><p class="mut">${esc(dt)}${sb}<br>${t("startsAt")} ${st} · ${t("via")} <b style="color:var(--ink)">${fmt(n.left)}</b></p>`}
-function home(){const{d,iso}=tallinn(),B=C.bells&&C.bells.length?C.bells:BELLS,rows=d>=1&&d<=5?B.map((b,i)=>({b,i,x:eff(iso,d-1,i)})).filter(o=>o.x.s):[];
-  $("v").innerHTML=`<div class="hero"><small>${t("hi")}, ${esc(ME.name||ME.username).toUpperCase()}</small><h1>7.C</h1><p>${t("sub")}</p></div><div class="grid"><div class="card" id="nx">${nextHTML()}</div><div class="card"><div class="k">${t("today")}</div>${rows.length?rows.map(o=>`<div class="row" style="padding:5px 0"><span>${o.i+1}. ${lh(o.x)}</span><span class="mut">${esc(o.b)}</span></div>`).join(""):`<p class="mut">${t("noToday")}</p>`}<a href="https://tahe.edupage.org/timetable/" target="_blank" rel="noopener" class="mut" style="font-size:13px">${t("official")}</a></div></div><h2 class="sec">${t("news")}</h2><div class="card pre">${esc(C.news||t("noNews"))}</div>`;
+function nextHTML(){const n=next();if(!n)return`<div class="k">7.C</div><div class="big">—</div><p class="mut">${t("noSched")}</p>`;const st=n.start!=null?hm(n.start):"",dt=[n.x.te,n.x.r].filter(Boolean).join(" · "),sb=n.x.st?` <span class="tag">${t("sb2")}</span>`:"";
+  if(n.cur){const[a,e]=bells()[n.i],pr=Math.min(100,Math.max(0,(tallinn().m-a)/(e-a)*100));return`<div class="k">${t("now")} · ${n.i+1}</div><div class="big">${esc(n.x.s)}</div><p class="mut">${esc(dt)}${sb}<br>${t("left")}: <b style="color:var(--ink)">${fmt(n.left)}</b></p><div class="bar"><i style="width:${pr}%;background:var(--g)"></i></div>`}
+  return`<div class="k">${t("next")} · ${n.i+1}${n.k?" · "+(n.k==1?t("tom"):t("later")):""}</div><div class="big">${esc(n.x.s)}</div><p class="mut">${esc(dt)}${sb}<br>${t("startsAt")} ${st} · ${t("via")} <b style="color:var(--ink)">${fmt(n.left)}</b></p>`}
+
+/* главная */
+function home(){const{d,iso,m}=tallinn(),B=bells(),Bs=C.bells&&C.bells.length?C.bells:BELLS,ci=curIdx(),wd=d>=1&&d<=5,
+  mk=(dt,di)=>Bs.map((b,i)=>({i,x:eff(dt,di,i),e:(B[i]||[0,0])[1]})).filter(o=>o.x.s);
+  let rows=wd?mk(iso,d-1):[],ttl=t("today"),isT=1;
+  if(!rows.length||rows.every(o=>m>=o.e)){for(let k=1;k<8;k++){const dy=(d+k)%7;if(dy<1||dy>5)continue;const r=mk(addDays(iso,k),dy-1);if(r.length){rows=r;ttl=(k==1?t("tom"):t("days")[dy-1]).toUpperCase();isT=0;break}}}
+  $("v").innerHTML=`<div class="hero"><small>${t("hi")}, ${esc(ME.name||ME.username).toUpperCase()}</small><h1>7.C</h1><p>${t("sub")}</p></div><div class="grid"><div class="card" id="nx">${nextHTML()}</div><div class="card"><div class="k">${ttl}</div>${rows.length?rows.map(o=>lrow(o.x,o.i,B,{cur:isT&&o.i===ci,past:isT&&m>=o.e})).join(""):`<p class="mut">${t("noToday")}</p>`}<a href="https://tahe.edupage.org/timetable/" target="_blank" rel="noopener" class="mut" style="font-size:13px">${t("official")}</a></div></div>${UNREAD?`<div class="card" style="margin-top:14px;cursor:pointer" onclick="go('chat')">💬 ${t("newMsgs")}: <b>${UNREAD}</b></div>`:""}<h2 class="sec">${t("news")}</h2><div class="card pre">${esc(C.news||t("noNews"))}</div>`;
   window.iv=setInterval(()=>{const e=$("nx");if(e)e.innerHTML=nextHTML()},20000)}
-function sched(){const B=C.bells&&C.bells.length?C.bells:BELLS,Sc=C.schedule||[],n=Math.max(0,...Sc.map(x=>(x||[]).length)),{d,iso}=tallinn(),DY=t("days"),mon=addDays(iso,d===0?1:d===6?2:1-d),dm=j=>addDays(mon,j).slice(5).split("-").reverse().join(".");
-  $("v").innerHTML=`<h2 class="sec">${t("sched")} 7.C</h2><div class="card scroll">${n?`<table><tr><th>№</th><th></th>${DY.map((x,i)=>`<th class="${d==i+1?"today":""}">${x}<br><small>${dm(i)}</small></th>`).join("")}</tr>${Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td class="mut">${esc(B[i]||"")}</td>${DY.map((_,j)=>`<td class="${d==j+1?"today":""}">${lh(eff(addDays(mon,j),j,i))}</td>`).join("")}</tr>`).join("")}</table>`:`<p class="mut">${t("noSched")}</p>`}</div><p><a class="mut" href="https://tahe.edupage.org/timetable/" target="_blank" rel="noopener">${t("official")}</a></p>`}
+
+/* расписание: день / неделя */
+const setSV=v=>{SV=v;localStorage.setItem("sv7c",v);sched()},wk=(k,r)=>{WK=r?0:WK+k;SD=null;sched()};
+function sched(){const{d,iso,m}=tallinn(),B=bells(),Bs=C.bells&&C.bells.length?C.bells:BELLS,Sc=C.schedule||[],DY=t("days"),n=Math.max(0,...Sc.map(x=>(x||[]).length)),ci=curIdx(),
+  mon=addDays(iso,(d===0?1:d===6?2:1-d)+WK*7),dd=j=>addDays(mon,j),dm=j=>dd(j).slice(5).split("-").reverse().join("."),tdi=WK===0&&d>=1&&d<=5?d-1:-1;
+  if(SD==null)SD=tdi>=0?tdi:0;
+  const hasChg=j=>(C.changes||[]).some(c=>c.d===dd(j)),
+  head=`<div class="row" style="margin:22px 0 12px"><h2 style="margin:0">${t("sched")} 7.C</h2><div class="seg"><button class="${SV==="day"?"on":""}" onclick="setSV('day')">${t("dayV")}</button><button class="${SV==="week"?"on":""}" onclick="setSV('week')">${t("weekV")}</button></div></div><div class="wkn" style="margin-bottom:14px"><button class="btn s sm" onclick="wk(-1)">‹</button><b>${dm(0)} – ${dm(4)}</b><button class="btn s sm" onclick="wk(1)">›</button>${WK?`<button class="btn s sm" onclick="wk(0,1)">${t("todayB")}</button>`:""}</div>`;
+  let body="";
+  if(!n)body=`<div class="card"><p class="mut">${t("noSched")}</p></div>`;
+  else if(SV==="day"){let last=-1;for(let i=0;i<n;i++)if(eff(dd(SD),SD,i).s)last=i;
+    const act=[];for(let i=0;i<=last;i++){const x=eff(dd(SD),SD,i);if(x.s&&x.st!=="cancel")act.push(i)}
+    body=`<div class="chips">${DY.map((x,j)=>`<button class="chip ${SD===j?"on":""}" onclick="SD=${j};sched()"><span>${x}</span><b>${dm(j).slice(0,5)}</b>${j===tdi?`<i class="dot"></i>`:""}${hasChg(j)?`<i class="dot r"></i>`:""}</button>`).join("")}</div>`+
+    (last<0?`<div class="card"><p class="mut">${t("noToday")}</p></div>`:`<p class="mut" style="font-size:13px;margin:0 2px 10px">${t("lessonsN")}: <b style="color:var(--ink)">${act.length}</b>${act.length?` · ${hm((B[act[0]]||[0])[0])}–${hm((B[act[act.length-1]]||[0,0])[1])}`:""}</p>`+Array.from({length:last+1},(_,i)=>lrow(eff(dd(SD),SD,i),i,B,{cur:SD===tdi&&i===ci,past:SD===tdi&&B[i]&&m>=B[i][1]})).join(""))}
+  else body=`<div class="card scroll"><table><tr><th>№</th><th></th>${DY.map((x,j)=>`<th class="clk ${tdi===j?"today":""}" onclick="SD=${j};setSV('day')">${x}<br><small>${dm(j)}</small></th>`).join("")}</tr>${Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td class="mut">${esc(Bs[i]||"")}</td>${DY.map((_,j)=>`<td class="${tdi===j?(i===ci?"curl":"today"):""}">${lh(eff(dd(j),j,i))}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  $("v").innerHTML=head+body+`<p><a class="mut" href="https://tahe.edupage.org/timetable/" target="_blank" rel="noopener">${t("official")}</a></p>`;
+  window.iv=setInterval(()=>page==="sched"&&WK===0&&sched(),30000)}
 function info(){$("v").innerHTML=`<h2 class="sec">${t("info")}</h2><div class="card pre">${esc(C.info||t("noInfo"))}</div>`}
 
 /* голосования */
@@ -107,43 +202,79 @@ async function polls(){run(async()=>{const P=await rpc("polls_list");$("v").inne
 const vote=(id,o)=>run(async()=>{await rpc("vote",{pid:id,o});polls()}),pt=id=>run(async()=>{await rpc("poll_toggle",{id_:id});polls()}),pd=id=>confirm(t("delQ"))&&run(async()=>{await rpc("poll_delete",{id_:id});polls()});
 const newPoll=()=>run(async()=>{await rpc("poll_create",{q:$("pq").value.trim(),opts:$("po").value.split("\n").map(x=>x.trim()).filter(Boolean)});polls()});
 
-/* поездки: план автобуса */
+/* поездки: план автобуса. У каждого ОДНО место */
 const LP=[[1,2],[5,6],[9,10],[13,14],[17,18],[21,22],[23,24],[25,26],[29,30],[33,34],[37,38],[41,42],[45,46],[49,50]],RP=[[1,3,4],[2,7,8],[3,11,12],[4,15,16],[5,19,20],[8,27,28],[9,31,32],[10,35,36],[11,39,40],[12,43,44],[13,47,48],[14,51,52]];
 const SL=[];LP.forEach((p,i)=>p.forEach((n,j)=>SL.push([n,i+1,j+1])));RP.forEach(([r,a,b])=>[a,b].forEach((n,j)=>SL.push([n,r,6+j])));[53,54,55,56,57].forEach((n,i)=>SL.push([n,16,2+i]));
-const own=x=>String(x.uid).toLowerCase()===String(ME.id).toLowerCase(),ft=()=>`<div class="ft" style="grid-row:1;grid-column:4">TV</div><div class="ft" style="grid-row:6;grid-column:6/8">${t("toilet")}</div><div class="ft" style="grid-row:15;grid-column:4">TV</div>`;let SB=0;
-async function trip(msg,take,quiet){run(async()=>{let A=[],er="";try{A=await rpc("seats_list")}catch(e){if(e.message.includes("Не авторизован"))throw e;er=e.message}
-  if(quiet&&er)return;SEATS=new Map(A.map(x=>[+x.seat,x]));const mine=A.find(own),
+const own=x=>String(x.uid).toLowerCase()===String(ME.id).toLowerCase(),ft=()=>`<div class="ft" style="grid-row:1;grid-column:4">TV</div><div class="ft" style="grid-row:6;grid-column:6/8">${t("toilet")}</div><div class="ft" style="grid-row:15;grid-column:4">TV</div>`;
+async function trip(msg,take,quiet,tries=0){run(async()=>{let A=[],er="";try{A=await rpc("seats_list")}catch(e){if(e.message.includes("Не авторизован"))throw e;er=e.message}
+  if(quiet&&er)return;
+  const mm=A.filter(own);if(mm.length>1&&tries<2){const keep=mm.find(x=>+x.seat===LASTSEAT)||mm[0];for(const x of mm)if(x!==keep)await rpc("seat_free",{s:+x.seat});return trip(msg,take,quiet,tries+1)}
+  SEATS=new Map(A.map(x=>[+x.seat,x]));const mine=A.find(own),
   cells=SL.map(([n,r,c])=>{const x=SEATS.get(n);return`<button class="seat ${x?(own(x)?"me":"busy"):""}" style="grid-row:${r};grid-column:${c}" title="${esc(x?x.name:t("free"))}" onclick="seat(${n})">${n}</button>`}).join("")+ft(),
-  hd=`${t("plan")} · ${t("free")}: ${57-A.length}/57${mine?" · "+t("mine")+": "+mine.seat:""}`;
-  if(quiet&&$("sg")){$("sg").innerHTML=cells;$("sk").textContent=hd;return}
-  $("v").innerHTML=`<h2 class="sec">${t("trip")}</h2><div class="grid"><div class="card pre">${esc(C.trip||t("noTrip"))}</div><div class="card"><div class="k" id="sk">${hd}</div>${er?`<p style="color:var(--r);font-size:13px">${esc(er)} (update.sql?)</p>`:""}<p id="ss" class="mut" style="font-size:13px;min-height:18px"></p><div class="bus"><div class="front">${t("front")}</div><div class="sg" id="sg">${cells}</div></div></div></div>`;
-  if(msg)$("ss").textContent=msg;if(take&&!mine)alert(`Сервер ответил OK, но место не записалось: ${ME.username} (${ME.role}).`);
+  hd=`${t("plan")} · ${t("free")}: ${57-A.length}/57${mine?" · "+t("mine")+": "+mine.seat:""}`,
+  pax=A.slice().sort((a,b)=>a.seat-b.seat).map(x=>`<span class="tag${own(x)?" mine":""}">${x.seat} · ${esc(x.name)}</span>`).join("");
+  if(quiet&&$("sg")){$("sg").innerHTML=cells;$("sk").textContent=hd;$("sl").innerHTML=pax;return}
+  $("v").innerHTML=`<h2 class="sec">${t("trip")}</h2><div class="grid"><div class="card pre">${esc(C.trip||t("noTrip"))}</div><div class="card"><div class="k" id="sk">${hd}</div>${er?`<p style="color:var(--r);font-size:13px">${esc(er)} (update4.sql?)</p>`:""}<p id="ss" class="mut" style="font-size:13px;min-height:18px"></p><div class="bus"><div class="front">${t("front")}</div><div class="sg" id="sg">${cells}</div></div><div class="k" style="margin-top:16px">${t("pax")}</div><div class="pax" id="sl">${pax}</div></div></div>`;
+  if(msg)$("ss").textContent=msg;if(take&&!mine)alert(`Сервер ответил OK, но место не записалось: ${ME.username} (${ME.role}). Запусти update4.sql в Supabase.`);
   clearInterval(window.cv);window.cv=setInterval(()=>page==="trip"&&trip(0,0,1),5000)})}
-function seat(n){if(SB)return;const x=SEATS.get(n);SB=1;run(async()=>{toast("…");if(!x)await rpc("seat_take",{s:n});else if(own(x)||staff()){if(!confirm(`${t("free2")} ${n} — ${x.name}`))return;await rpc("seat_free",{s:n})}else{toast(`${n}: ${x.name}`);return}
-  trip(t(x?"freedm":"took").replace("{n}",n),!x)},1).finally(()=>SB=0)}
+function seat(n){if(SB)return;const x=SEATS.get(n);SB=1;LASTSEAT=n;run(async()=>{
+  if(!x){await rpc("seat_take",{s:n});trip(t("took").replace("{n}",n),1)}
+  else if(own(x)){await rpc("seat_free",{s:n});LASTSEAT=null;trip(t("freedm").replace("{n}",n))}
+  else if(staff()){if(confirm(`${t("free2")} ${n} — ${x.name}`)){await rpc("seat_free",{s:n});trip()}}
+  else toast(`${n}: ${x.name}`)},1).finally(()=>SB=0)}
 
-/* чат */
-function chat(){$("v").innerHTML=`<h2 class="sec">${t("chat")}</h2><div class="card"><div id="cm" style="height:50vh;overflow:auto"></div><form onsubmit="send(event)" class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="cin" maxlength="500" placeholder="${t("msg")}" autocomplete="off" style="margin:0"><button class="btn">${t("send")}</button></form></div>`;loadChat(1);window.cv=setInterval(()=>loadChat(),4000)}
-function loadChat(f){run(async()=>{const M=(await rpc("chat_list")).reverse(),el=$("cm");if(!el||page!=="chat")return;const bot=f||el.scrollHeight-el.scrollTop-el.clientHeight<60;
-  el.innerHTML=M.map(m=>`<div class="msg ${m.uid===ME.id?"me":""}"><b>${esc(m.name)}</b><small>${new Date(m.created_at).toLocaleTimeString("et-EE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Tallinn"})}</small>${staff()?` <a href="#" class="mut" onclick="cd(${m.id});return false">✕</a>`:""}<p>${esc(m.body)}</p></div>`).join("")||`<p class="mut">${t("noMsg")}</p>`;if(bot)el.scrollTop=el.scrollHeight})}
-const send=e=>{e.preventDefault();const b=$("cin").value.trim();if(!b)return;$("cin").value="";run(async()=>{await rpc("chat_send",{b});loadChat(1)})},cd=id=>run(async()=>{await rpc("chat_delete",{id_:id});loadChat()});
+/* чат как в мессенджере: список диалогов + переписка */
+const TZ="Europe/Tallinn",LOC={ru:"ru-RU",en:"en-GB",et:"et-EE"};
+const hue=s=>{let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))%360;return h},
+ av=n=>`<div class="av" style="background:hsl(${hue(n)},55%,46%)">${esc((String(n||"?").trim()[0]||"?").toUpperCase())}</div>`,
+ tmf=iso=>new Date(iso).toLocaleTimeString("et-EE",{hour:"2-digit",minute:"2-digit",timeZone:TZ}),
+ dayk=iso=>new Date(iso).toLocaleDateString("en-CA",{timeZone:TZ}),
+ dlab=iso=>{const k=dayk(iso),n=tallinn().iso;return k===n?tmf(iso):k===addDays(n,-1)?t("yday"):new Date(iso).toLocaleDateString(LOC[L],{day:"2-digit",month:"2-digit",timeZone:TZ})},
+ dsep=iso=>{const k=dayk(iso),n=tallinn().iso;return k===n?t("td"):k===addDays(n,-1)?t("yday"):new Date(iso).toLocaleDateString(LOC[L],{day:"numeric",month:"long",timeZone:TZ})};
+const mob=()=>innerWidth<=700;
+async function pollUnread(){if(!ME||!T)return;try{applyDialogs(await rpc("chat_dialogs"))}catch{}}
+function applyDialogs(d){DLG=d;const u=Number(d.general?.unread||0)+d.users.reduce((s,x)=>s+Number(x.unread||0),0);if(u!==UNREAD){UNREAD=u;drawTabs()}if(page==="chat")renderDlg()}
+function renderDlg(){const el=$("dl");if(!el)return;const q=SEARCH.toLowerCase(),g=DLG.general||{},
+  item=(id,name,ic,lm,un)=>{const pre=lm?(lm.uid===ME.id?t("you")+": ":(id===null&&lm.name?lm.name.split(" ")[0]+": ":"")):"";return`<div class="dl ${(PEER||"")===(id||"")?"on":""}" onclick="openChat(${id?`'${id}'`:"null"})">${ic}<div class="dm"><div class="row" style="flex-wrap:nowrap"><span class="nm">${esc(name)}</span><span class="mut tt">${lm?dlab(lm.created_at):""}</span></div><div class="row" style="flex-wrap:nowrap"><span class="pv">${esc(pre+(lm?lm.body:""))}</span>${Number(un)?`<span class="bd">${un}</span>`:""}</div></div></div>`};
+  el.innerHTML=(!q?item(null,t("allChat"),`<div class="av" style="background:var(--a)">👥</div>`,g.lm,g.unread):"")+DLG.users.filter(u=>!q||u.name.toLowerCase().includes(q)).map(u=>item(u.id,u.name,av(u.name),u.lm,u.unread)).join("")}
+function renderConvHead(){const h=$("chh");if(!h)return;const u=PEER?DLG.users.find(x=>x.id===PEER):null;
+  h.innerHTML=`<button class="back" onclick="backChat()">‹</button>${PEER?av(u?u.name:"?"):`<div class="av" style="background:var(--a)">👥</div>`}<div><b>${esc(PEER?(u?u.name:""):t("allChat"))}</b><div class="mut" style="font-size:12px">${PEER?(u?roleN(u.role):""):DLG.users.length+1+" "+t("mem")}</div></div>`}
+function openChat(id){PEER=id;LASTSIG="";const ms=$("ms");if(ms)ms.classList.add("conv");renderConvHead();renderDlg();loadChat(1)}
+function backChat(){const ms=$("ms");if(ms)ms.classList.remove("conv")}
+function chat(){run(async()=>{const d=await rpc("chat_dialogs");if(page!=="chat")return;DLG=d;LASTSIG="";
+  $("v").innerHTML=`<div class="ms" id="ms"><div class="lst"><div class="ls0"><input id="sq" placeholder="🔍 ${t("search")}" value="${esc(SEARCH)}" oninput="SEARCH=this.value;renderDlg()"></div><div id="dl"></div></div><div class="cv"><div class="ch" id="chh"></div><div class="cm" id="cm"></div><form class="cf" onsubmit="send(event)"><textarea id="cin" rows="1" maxlength="500" placeholder="${t("msg")}" onkeydown="cKey(event)" oninput="grow(this)"></textarea><button class="snd">➤</button></form></div></div>`;
+  renderDlg();renderConvHead();loadChat(1);clearInterval(window.cv);window.cv=setInterval(()=>loadChat(),2500);clearInterval(window.cv2);window.cv2=setInterval(pollUnread,4000)})}
+function loadChat(f){run(async()=>{const el=$("cm"),ms=$("ms");if(!el||page!=="chat")return;if(mob()&&!ms.classList.contains("conv"))return;const Pr=PEER,M=(await rpc("chat_list",{peer:Pr})).reverse();if(Pr!==PEER||!$("cm"))return;
+  const last=M.length?Number(M[M.length-1].id):0,sig=Pr+"|"+last+"|"+M.length;
+  if(sig!==LASTSIG||f){LASTSIG=sig;const bot=f||el.scrollHeight-el.scrollTop-el.clientHeight<90;let pd="",pu=null;
+    el.innerHTML=M.map(m=>{let h="";const day=dayk(m.created_at),me=m.uid===ME.id;if(day!==pd){h+=`<div class="ds">${dsep(m.created_at)}</div>`;pd=day;pu=null}
+      const first=pu!==m.uid;pu=m.uid;
+      return h+`<div class="bb${me?" me":""}${first?" f":""}">${!me&&!Pr&&first?`<div class="who" style="color:hsl(${hue(m.name)},65%,62%)">${esc(m.name)}</div>`:""}${esc(m.body)}<span class="tm">${tmf(m.created_at)}${me||staff()?`<a class="x" onclick="delMsg(${m.id})">✕</a>`:""}</span></div>`}).join("")||`<p class="mut" style="margin:auto">${t("noMsg")}</p>`;
+    if(bot)el.scrollTop=el.scrollHeight}
+  const key=Pr||"g";if(last&&last>(RD[key]||0)){RD[key]=last;await rpc("chat_read",{peer:Pr});pollUnread()}})}
+function send(e){if(e)e.preventDefault();const i=$("cin"),b=i.value.trim();if(!b)return;i.value="";i.style.height="auto";run(async()=>{await rpc("chat_send",{b,peer:PEER});loadChat(1);pollUnread()})}
+const cKey=e=>{if(e.key==="Enter"&&!e.shiftKey&&!mob()){e.preventDefault();send()}},grow=el=>{el.style.height="auto";el.style.height=Math.min(120,el.scrollHeight)+"px"},
+ delMsg=id=>run(async()=>{await rpc("chat_delete",{id_:id});loadChat(1)});
 
-/* админ */
-async function admin(){run(async()=>{const U=await rpc("users_list"),Sc=C.schedule||[],DY=t("days");
+/* управление (учитель и админ): информация, новости, поездка, замены, расписание */
+const manageHTML=()=>{const Sc=C.schedule||[],DY=t("days");return`<div class="grid"><div class="card"><label>${t("infoL")}</label><textarea id="ci" rows="5">${esc(C.info||"")}</textarea><label>${t("newsL")}</label><textarea id="cn" rows="4">${esc(C.news||"")}</textarea><label>${t("tripL")}</label><textarea id="ct" rows="5">${esc(C.trip||"")}</textarea><button class="btn" onclick="saveText()">${t("save")}</button></div>
+  <div class="card"><h3>${t("chg")}</h3><label>${t("dt")}</label><input id="cd" type="date" value="${tallinn().iso}"><label>${t("ln")}</label><input id="cl" type="number" min="1" max="12" value="1"><label>${t("ty")}</label><select id="ck"><option value="cancel">${t("cx")}</option><option value="sub">${t("sb2")}</option></select><label>${t("sbj")}</label><input id="cs"><label>${t("te2")}</label><input id="cte"><label>${t("rm")}</label><input id="cr"><button class="btn" onclick="addChg()">${t("add")}</button><div class="scroll"><table style="margin-top:10px">${(C.changes||[]).map((c,i)=>({c,i})).sort((a,b)=>b.c.d.localeCompare(a.c.d)).slice(0,30).map(({c,i})=>`<tr><td>${esc(c.d)}</td><td>#${c.n}</td><td>${t(c.k==="cancel"?"cx":"sb2")}</td><td>${esc([c.s,c.te,c.r].filter(Boolean).join(" · "))}</td><td><button class="btn d sm" onclick="delChg(${i})">${t("del")}</button></td></tr>`).join("")}</table></div></div></div>
+  <div class="card" style="margin-top:14px"><h3>${t("schedL")}</h3><p class="mut" style="font-size:13px">${t("hint")}</p><div class="grid"><div><label>${t("bells")}</label><textarea id="sb" rows="9">${esc((C.bells&&C.bells.length?C.bells:BELLS).join("\n"))}</textarea></div>${DY.map((x,i)=>`<div><label>${x}</label><textarea id="sd${i}" rows="9">${esc((Sc[i]||[]).join("\n"))}</textarea></div>`).join("")}</div><button class="btn" onclick="saveSched()">${t("save")}</button></div>`};
+function manage(){$("v").innerHTML=`<h2 class="sec">${t("manage")}</h2>`+manageHTML()}
+
+/* админ-панель — только админ */
+async function admin(){run(async()=>{const U=await rpc("users_list");
   $("v").innerHTML=`<h2 class="sec">${t("adm")}</h2><div class="grid"><div class="card"><h3>${t("newU")}</h3><label>${t("full")}</label><input id="un"><label>${t("usr")}</label><input id="ul"><label>${t("pass")}</label><input id="up"><label>${t("role")}</label><select id="ur"><option value="student">${t("st")}</option><option value="teacher">${t("te")}</option><option value="admin">${t("ad")}</option></select><button class="btn" onclick="addUser()">${t("create")}</button></div>
-  <div class="card"><label>${t("infoL")}</label><textarea id="ci" rows="4">${esc(C.info||"")}</textarea><label>${t("newsL")}</label><textarea id="cn" rows="3">${esc(C.news||"")}</textarea><label>${t("tripL")}</label><textarea id="ct" rows="4">${esc(C.trip||"")}</textarea><button class="btn" onclick="saveText()">${t("save")}</button> <button class="btn d" onclick="rs()">${t("rs")}</button></div></div>
-  <div class="card" style="margin-top:14px"><h3>${t("sched")}</h3><p class="mut" style="font-size:13px">${t("hint")}</p><div class="grid"><div><label>${t("bells")}</label><textarea id="sb" rows="9">${esc((C.bells&&C.bells.length?C.bells:BELLS).join("\n"))}</textarea></div>${DY.map((x,i)=>`<div><label>${x}</label><textarea id="sd${i}" rows="9">${esc((Sc[i]||[]).join("\n"))}</textarea></div>`).join("")}</div><button class="btn" onclick="saveSched()">${t("save")}</button></div>
-  <div class="card" style="margin-top:14px"><h3>${t("tabs")}</h3>${["sched","info","polls","trip","chat"].map(k=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 16px 8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="tb_${k}" ${C.tabs&&C.tabs[k]===false?"":"checked"} style="width:auto;margin:0"> ${t(k)}</label>`).join("")}<br><button class="btn" onclick="saveTabs()">${t("save")}</button></div>
-  <div class="card" style="margin-top:14px"><h3>${t("chg")}</h3><div class="grid"><div><label>${t("dt")}</label><input id="cd" type="date" value="${tallinn().iso}"></div><div><label>${t("ln")}</label><input id="cl" type="number" min="1" max="12" value="1"></div><div><label>${t("ty")}</label><select id="ck"><option value="cancel">${t("cx")}</option><option value="sub">${t("sb2")}</option></select></div></div><div class="grid"><div><label>${t("sbj")}</label><input id="cs"></div><div><label>${t("te2")}</label><input id="cte"></div><div><label>${t("rm")}</label><input id="cr"></div></div><button class="btn" onclick="addChg()">${t("add")}</button><table style="margin-top:10px">${(C.changes||[]).map((c,i)=>({c,i})).sort((a,b)=>b.c.d.localeCompare(a.c.d)).slice(0,30).map(({c,i})=>`<tr><td>${esc(c.d)}</td><td>#${c.n}</td><td>${t(c.k==="cancel"?"cx":"sb2")}</td><td>${esc([c.s,c.te,c.r].filter(Boolean).join(" · "))}</td><td><button class="btn d sm" onclick="delChg(${i})">${t("del")}</button></td></tr>`).join("")}</table></div>
+  <div class="card"><h3>${t("tabs")}</h3>${["sched","info","polls","trip","chat"].map(k=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 16px 8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="tb_${k}" ${C.tabs&&C.tabs[k]===false?"":"checked"} style="width:auto;margin:0"> ${t(k)}</label>`).join("")}<br><button class="btn" onclick="saveTabs()">${t("save")}</button> <button class="btn d" onclick="rs()">${t("rs")}</button><div style="margin-top:14px"><button class="btn s" onclick="check()">${t("chk")}</button><pre id="chk" class="mut" style="white-space:pre-wrap"></pre></div></div></div>
   <div class="card scroll" style="margin-top:14px"><h3>${t("users")} (${U.length})</h3><table><tr><th>${t("name")}</th><th>${t("usr")}</th><th>${t("role")}</th><th></th></tr>${U.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td><span class="tag">${roleN(u.role)}</span></td><td><button class="btn s sm" onclick="resetPw('${u.id}')">${t("pass")}</button> ${u.id===ME.id?"":`<button class="btn d sm" onclick="delUser('${u.id}')">${t("del")}</button>`}</td></tr>`).join("")}</table></div>
-  <div class="card" style="margin-top:14px"><button class="btn s" onclick="check()">${t("chk")}</button><pre id="chk" class="mut"></pre></div>`})}
+  <h2 class="sec">${t("manage")}</h2>`+manageHTML()})}
 const addUser=()=>run(async()=>{await rpc("user_create",{u:$("ul").value,p:$("up").value,n:$("un").value,r:$("ur").value});toast(t("ok"));admin()}),delUser=id=>confirm(t("delQ"))&&run(async()=>{await rpc("user_delete",{id_:id});admin()}),resetPw=id=>{const p=prompt(t("pwNew"));p&&run(async()=>{await rpc("user_pass",{id_:id,p});toast(t("ok"))})},rs=()=>confirm(t("delQ"))&&run(async()=>{await rpc("seats_reset");toast(t("ok"))});
 const set=(k,v)=>rpc("content_set",{k,v});
 const saveTabs=()=>run(async()=>{const o={};["sched","info","polls","trip","chat"].forEach(k=>o[k]=$("tb_"+k).checked);await set("tabs",o);C.tabs=o;toast(t("saved"));go("admin")});
-const addChg=()=>run(async()=>{const c={d:$("cd").value,n:+$("cl").value,k:$("ck").value,s:$("cs").value.trim(),te:$("cte").value.trim(),r:$("cr").value.trim()};if(!c.d||!c.n)return;const a=[...(C.changes||[]).filter(x=>!(x.d===c.d&&x.n===c.n)),c];await set("changes",a);C.changes=a;toast(t("saved"));admin()}),delChg=i=>run(async()=>{const a=(C.changes||[]).filter((_,j)=>j!==i);await set("changes",a);C.changes=a;admin()});
+const addChg=()=>run(async()=>{const c={d:$("cd").value,n:+$("cl").value,k:$("ck").value,s:$("cs").value.trim(),te:$("cte").value.trim(),r:$("cr").value.trim()};if(!c.d||!c.n)return;const a=[...(C.changes||[]).filter(x=>!(x.d===c.d&&x.n===c.n)),c];await set("changes",a);C.changes=a;toast(t("saved"));go(page)}),delChg=i=>run(async()=>{const a=(C.changes||[]).filter((_,j)=>j!==i);await set("changes",a);C.changes=a;go(page)});
 const saveText=()=>run(async()=>{for(const[k,i]of[["info","ci"],["news","cn"],["trip","ct"]]){await set(k,$(i).value);C[k]=$(i).value}toast(t("saved"))});
 const saveSched=()=>run(async()=>{const b=$("sb").value.split("\n").map(x=>x.trim()).filter(Boolean),s=[0,1,2,3,4].map(i=>{const l=$("sd"+i).value.split("\n").map(x=>x.trim());while(l.length&&!l[l.length-1])l.pop();return l});await set("bells",b);await set("schedule",s);C.bells=b;C.schedule=s;toast(t("saved"))});
-async function check(){let h="";for(const n of["content_get","polls_list","seats_list","chat_list","users_list"]){try{await rpc(n);h+=`✓ ${n}\n`}catch(e){h+=`✗ ${n}: ${e.message}\n`}}try{await set("ping",Date.now());h+="✓ content_set (write)\n"}catch(e){h+=`✗ content_set: ${e.message}\n`}$("chk").textContent=h}
+async function check(){let h="";for(const n of["content_get","polls_list","seats_list","chat_list","chat_dialogs","users_list"]){try{await rpc(n);h+=`✓ ${n}\n`}catch(e){h+=`✗ ${n}: ${e.message}\n`}}try{await set("ping",Date.now());h+="✓ content_set (write)\n"}catch(e){h+=`✗ content_set: ${e.message}\n`}$("chk").textContent=h}
 
 document.documentElement.dataset.theme=TH;document.documentElement.lang=L;
 T?boot():loginUI();
