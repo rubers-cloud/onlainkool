@@ -11,12 +11,18 @@
 :root{--bg:#0b1020;--card:#141b30;--line:#242e4a;--ink:#eef2ff;--mut:#8f9bbd;--a:#6d7cff;--g:#33d6a0;--r:#ff6b7a;--inp:#0d1326;--nav:#0b1020e6;--glow:#26307a55}
 [data-theme=light]{--bg:#f6f8fc;--card:#fff;--line:#e1e6f0;--ink:#172338;--mut:#6b7794;--inp:#f4f6fb;--nav:#ffffffe6;--glow:#6d7cff22;--g:#0f9d71}
 [data-theme=gray]{--bg:#d5d8de;--card:#eceef1;--line:#c0c5ce;--ink:#1f2430;--mut:#5d6572;--inp:#dfe2e8;--nav:#d5d8dee6;--glow:#ffffff55;--g:#0f9d71}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--mut);background-clip:content-box}
+nav .wrap,#btabs,.chips{scrollbar-width:none}
+nav .wrap::-webkit-scrollbar,#btabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 70% -10%,var(--glow),transparent),var(--bg);color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit;color:inherit}
 .wrap{width:min(1040px,100% - 28px);margin:0 auto;padding:0 0 40px}.wrap.chatp{padding-bottom:0}
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 nav .wrap{display:flex;align-items:center;gap:6px;padding:10px 0;overflow-x:auto}
-#tabs{display:flex;gap:2px}#btabs{display:none}
+#tabs{display:flex;gap:2px;margin-right:auto}#btabs{display:none}
 .logo{font-weight:800;margin-right:auto;white-space:nowrap}.logo b{color:var(--a)}
 nav button,#btabs button{background:none;border:0;color:var(--mut);padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
 nav button.on,nav button:hover{background:var(--card);color:var(--ink)}
@@ -124,7 +130,7 @@ h2.sec{margin:30px 0 14px}.pax{display:flex;flex-wrap:wrap;gap:6px}
  .wrap{width:calc(100% - 20px)}
  nav .wrap{padding:8px 0;gap:4px}#tabs{display:none}
  .o1{display:none}.o2{display:inline;font-size:18px}#outb{padding:6px 8px}
- .un{display:none}nav .uchip{padding:3px}
+ .un{display:none}nav .uchip{padding:3px;margin-right:auto}
  .ctl select{padding:5px;font-size:12px}
  #btabs{display:flex;overflow-x:auto;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
  #btabs button{flex:1 0 62px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;padding:4px 0;position:relative;border-radius:10px}
@@ -145,7 +151,7 @@ h2.sec{margin:30px 0 14px}.pax{display:flex;flex-wrap:wrap;gap:6px}
 <body>
 <div id="login"></div>
 <div id="app" hidden>
-  <nav><div class="wrap"><div class="logo">Класс <b>7.C</b></div><span id="tabs"></span><button class="uchip" id="uchip" onclick="go('profile')"></button><span class="ctl" id="ctl"></span><button id="outb" onclick="logout()"></button></div></nav>
+  <nav><div class="wrap"><span id="tabs"></span><button class="uchip" id="uchip" onclick="go('profile')"></button><span class="ctl" id="ctl"></span><button id="outb" onclick="logout()"></button></div></nav>
   <div class="wrap" id="nb"></div>
   <div class="wrap" id="v"></div>
   <div id="btabs"></div>
