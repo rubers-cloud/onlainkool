@@ -645,5 +645,11 @@ let XID=null;setInterval(()=>{if(!ME){XID=null;return}if(XID===ME.id)return;XID=
 async function initX(){try{const r=await rpc("my_role");if(r){ME.rn=r.name;ME.rc=r.color}drawTabs()}catch{}try{const x=await rpc("xp_ping");if(x&&x.gained)toast(`🔥 +${x.gained} XP · ${z("серия","streak","seeria")} ${x.p.streak}`)}catch{}}
 })();
   </script>
+ <style>
+nav .wrap{width:min(1500px,100% - 28px)}
+nav .logo{font-size:0;padding:0 6px}
+nav .logo::before{content:"7.C";font-size:15px;font-weight:800}
+nav button{padding:8px 7px}
+</style>
 </body>
 </html>
