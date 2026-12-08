@@ -433,7 +433,8 @@ async function check(){let h="";for(const n of["content_get","polls_list","seats
 document.documentElement.dataset.theme=TH;document.documentElement.lang=L;
 T?boot():loginUI();
 </script>
- /* extras.js — подключается ОДНОЙ строкой перед </body> в index.html (после основного <script>) */
+
+<script>
 (()=>{
 const E=esc,Q=s=>document.querySelector(s),z=(r,e,s)=>L==="ru"?r:L==="en"?e:s,R=n=>Math.floor(Math.random()*n);
 /* ===== бренд: название, иконка, шрифт ===== */
