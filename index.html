@@ -654,7 +654,7 @@ let GID=0,KH=null;const G={},LS={};
 document.addEventListener("keydown",e=>{if(KH&&document.body.contains(KH.el)&&!/INPUT|TEXTAREA/.test(e.target.tagName))KH.f(e)});
 
 /* ===== рейтинг и квесты (сервер) ===== */
-const qi=(k,n)=>rpc("quest_inc",{k,n:n||1}).then(r=>{if(r&&r.done&&r.rw)toast("🎯 +"+r.rw+" XP")}).catch(()=>{}),
+const qi=(k,n)=>Promise.resolve(null).then(r=>{if(r&&r.done&&r.rw)toast("🎯 +"+r.rw+" XP")}).catch(()=>{}),
  sub=(g,s,m)=>rpc("score_submit",{g,s:Math.round(s),m:m||"max"}).then(()=>$("lbl")&&X9.lb()).catch(()=>{}),
  bs=k=>localStorage.getItem("b7c_"+k)||0,
  fin=(k,s,low)=>{const o=+bs(k);if(!o||(low?s<o:s>o))localStorage.setItem("b7c_"+k,s);const e=$("sb2");if(e)e.textContent=bs(k);if(s>0)sub(k,s,low?"min":"max")},
@@ -707,7 +707,7 @@ G.fb=()=>{const id=GID,mi=+ls("fbm",2),m=FM[mi]||FM[2],a=$("ga"),nm=[z("Лёгк
   if(st===1){v=Math.min(v+m.g*d,6.5);y+=v*d;if(!P.length||P[P.length-1].x<130)P.push({x:330,h:70+R(328-m.gap),p:0});P.forEach(p=>p.x-=m.sp*d);P=P.filter(p=>p.x>-60);
    P.forEach(p=>{if(!p.p&&p.x+52<58){p.p=1;s++}if(p.x<80&&p.x+52>60&&(y-11<p.h||y+11>p.h+m.gap))st=2});
    if(y>468||y<11)st=2;
-   if(st===2){fin("fb"+mi,s);if(s>+bs("fb"))localStorage.setItem("b7c_fb",s);if(s>0)rpc("xp_add",{n:Math.min(s,30),why:"fb"}).catch(()=>{});if(s>=10)qi("fb")}}
+   if(st===2){fin("fb"+mi,s);if(s>+bs("fb"))localStorage.setItem("b7c_fb",s);if(s>=10)qi("fb")}}
   x.fillStyle="#70c5ce";x.fillRect(0,0,320,480);x.fillStyle="#2e9b3a";P.forEach(p=>{x.fillRect(p.x,0,52,p.h);x.fillRect(p.x,p.h+m.gap,52,480)});x.fillStyle="#ded895";x.fillRect(0,468,320,12);
   x.font="26px serif";x.textAlign="center";x.save();x.translate(70,y);x.rotate(Math.max(-.5,Math.min(1,v/9)));x.fillText("🐤",0,9);x.restore();
   x.fillStyle="#fff";x.font="bold 34px Onest,sans-serif";x.fillText(s,160,60);
@@ -717,7 +717,7 @@ G.fb=()=>{const id=GID,mi=+ls("fbm",2),m=FM[mi]||FM[2],a=$("ga"),nm=[z("Лёгк
 /* --- Snake --- */
 G.snake=()=>{const id=GID,a=$("ga"),N=15,S=20,DV={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
  a.innerHTML=`<canvas id="c3" width="300" height="300" style="width:min(100%,300px);display:block;margin:auto;border-radius:12px;touch-action:none"></canvas><div class="row" style="justify-content:center;margin-top:8px">${[["l","◀"],["u","▲"],["d","▼"],["r","▶"]].map(([d,i])=>`<button class="btn s" onclick="X9.dir('${d}')">${i}</button>`).join("")}</div><p class="mut" style="text-align:center;margin:6px 0 0">🏆 <span id="sb2">${bs("snake")}</span></p>`;
- const c=$("c3"),x=c.getContext("2d");let sn,dr,nd,f,sc,al;const nf=()=>{do{f=[R(N),R(N)]}while(sn.some(p=>p[0]===f[0]&&p[1]===f[1]))},init=()=>{sn=[[7,7],[6,7],[5,7]];dr=nd=[1,0];sc=0;al=1;nf()};init();
+ const c=$("c3"),x=c.getContext("2d");let sn,dr,nd,f,sc,al;const nf=()=>{do{f=[1+R(N-2),1+R(N-2)]}while(sn.some(p=>p[0]===f[0]&&p[1]===f[1]))},init=()=>{sn=[[7,7],[6,7],[5,7]];dr=nd=[1,0];sc=0;al=1;nf()};init();
  X9.dir=d=>{const v=DV[d];if(!al)return init();if(v[0]!==-dr[0]||v[1]!==-dr[1])nd=v};
  KH={el:c,f:e=>{const m={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d",a:"l",d:"r",w:"u",s:"d"}[e.key];if(m){e.preventDefault();X9.dir(m)}}};
  c.onpointerdown=e=>{c._s=[e.clientX,e.clientY]};c.onpointerup=e=>{const s=c._s;if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1];if(Math.max(Math.abs(dx),Math.abs(dy))<20){if(!al)init();return}X9.dir(Math.abs(dx)>Math.abs(dy)?dx>0?"r":"l":dy>0?"d":"u")};
@@ -750,9 +750,9 @@ const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],
  win=b=>{for(const[p,q,r]of WL)if(b[p]&&b[p]===b[q]&&b[p]===b[r])return b[p];return b.every(Boolean)?"D":""},
  mm=(b,t)=>{const w=win(b);if(w)return w==="O"?1:w==="X"?-1:0;let best=t==="O"?-2:2;for(let i=0;i<9;i++)if(!b[i]){b[i]=t;const s=mm(b,t==="O"?"X":"O");b[i]="";best=t==="O"?Math.max(best,s):Math.min(best,s)}return best};
 let TT;
-const bot=()=>{const e=[...Array(9).keys()].filter(i=>!TT.b[i]);if(TT.m==="easy"||Math.random()<.1)return e[R(e.length)];let bsc=-2,mv=[];for(const i of e){TT.b[i]="O";const s=mm(TT.b,"X");TT.b[i]="";if(s>bsc){bsc=s;mv=[i]}else if(s===bsc)mv.push(i)}return mv[R(mv.length)]};
+const bot=()=>{const b=TT.b,e=[...Array(9).keys()].filter(i=>!b[i]),pk=l=>l[R(l.length)],fw=p=>e.filter(i=>{b[i]=p;const w=win(b)===p;b[i]="";return w});if(TT.m==="easy")return pk(e);if(TT.m==="medium"){if(Math.random()<.3)return pk(e);const a=fw("O"),c=fw("X");return a.length?a[0]:c.length?c[0]:!b[4]?4:pk(e)}let bsc=-2,mv=[];for(const i of e){b[i]="O";const s=mm(b,"X");b[i]="";if(s>bsc){bsc=s;mv=[i]}else if(s===bsc)mv.push(i)}return mv[R(mv.length)]};
 const tdr=()=>{const T=TT,w=win(T.b),msg=w==="D"?z("Ничья","Draw","Viik"):w?(T.m==="2p"?"🏁 "+w+" "+z("победил","wins","võitis"):w==="X"?"🎉 "+z("Ты победил!","You win!","Sa võitsid!"):"🤖 "+z("Бот победил","Bot wins","Bot võitis")):z("Ход","Turn","Käik")+": "+T.t;
- $("ga").innerHTML=`<div class="seg" style="margin-bottom:10px">${[["2p","👥 "+z("2 игрока","2 players","2 mängijat")],["easy","🤖 "+z("Лёгкий","Easy","Lihtne")],["hard","🤖 "+z("Сложный","Hard","Raske")]].map(([k,n])=>`<button class="${T.m===k?"on":""}" onclick="X9.tm('${k}')">${n}</button>`).join("")}</div><div class="mg" style="max-width:240px;grid-template-columns:repeat(3,1fr)">${T.b.map((v,i)=>`<button class="mc" onclick="X9.tc(${i})" style="color:${v==="X"?"var(--a)":"var(--r)"}">${v}</button>`).join("")}</div><p style="text-align:center;font-weight:700">${msg}</p><div style="text-align:center"><button class="btn s sm" onclick="X9.tm()">↺</button></div>`};
+ $("ga").innerHTML=`<div class="seg" style="margin-bottom:10px">${[["2p","👥 "+z("2 игрока","2 players","2 mängijat")],["easy","🤖 "+z("Лёгкий","Easy","Lihtne")],["medium","🤖 "+z("Средний","Medium","Keskmine")],["hard","🤖 "+z("Сложный (непобедимый)","Hard (unbeatable)","Raske")]].map(([k,n])=>`<button class="${T.m===k?"on":""}" onclick="X9.tm('${k}')">${n}</button>`).join("")}</div><div class="mg" style="max-width:240px;grid-template-columns:repeat(3,1fr)">${T.b.map((v,i)=>`<button class="mc" onclick="X9.tc(${i})" style="color:${v==="X"?"var(--a)":"var(--r)"}">${v}</button>`).join("")}</div><p style="text-align:center;font-weight:700">${msg}</p><div style="text-align:center"><button class="btn s sm" onclick="X9.tm()">↺</button></div>`};
 G.ttt=()=>{TT={m:ls("ttm","hard"),b:Array(9).fill(""),t:"X",over:0};tdr()};
 
 /* ===== действия ===== */
@@ -760,7 +760,7 @@ window.X9={
  fm:i=>{localStorage.setItem("fbm",i);start("fb")},
  tm:k=>{if(k)localStorage.setItem("ttm",k);G.ttt()},
  tc:i=>{const T=TT;if(T.over||T.b[i]||(T.m!=="2p"&&T.t==="O"))return;T.b[i]=T.t;
-  const chk=()=>{const w=win(T.b);if(w){T.over=1;if(T.m!=="2p"&&w==="X"){sub("ttt",T.m==="easy"?1:3,"add");qi("ttt")}return 1}};
+  const chk=()=>{const w=win(T.b);if(w){T.over=1;if(T.m!=="2p"&&w==="X"){sub("ttt",({easy:1,medium:2,hard:5})[T.m],"add");qi("ttt")}return 1}};
   if(!chk()){T.t=T.t==="X"?"O":"X";if(T.m!=="2p"){tdr();setTimeout(()=>{if(T!==TT||T.over)return;T.b[bot()]="O";if(!chk())T.t="X";tdr()},350);return}}tdr()},
  lb:()=>run(async()=>{const g=$("lbs").value,T3=await rpc("score_top",{g});$("lbl").innerHTML=T3.map((x,i)=>`<div class="row" style="padding:4px 0"><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${E(x.emoji||"🙂")} ${E(x.name)}</span><b>${x.score}</b></div>`).join("")||`<p class="mut">—</p>`}),
  emo:()=>{const p=$("emp");if(p)return p.remove();Q(".cf").insertAdjacentHTML("beforebegin",`<div id="emp" class="xemo">${EM.map(e=>`<button type="button" onclick="X9.ins('${e}')">${e}</button>`).join("")}</div>`)},
@@ -776,6 +776,92 @@ const as1=aSite;aSite=function(){if(ADM!=="games")return as1();
  return`<div class="card"><h3>🎮 ${t("games")}</h3>${GL.map(([k,n])=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 16px 8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="go_${k}" ${offA(k)?"":"checked"} style="width:auto;margin:0"> ${n}</label>`).join("")}<br><button class="btn" onclick="X9.goff()">${t("save")}</button><h3 style="margin-top:20px">🏆 ${z("Сбросить рейтинг","Reset leaderboard","Lähtesta edetabel")}</h3><select id="gr">${LG().map(([k,n])=>`<option value="${k}">${E(n)}</option>`).join("")}</select><button class="btn d" onclick="X9.sreset()">${t("del")}</button></div>`};
 })();
  </script>
+/* extras4.js — отдельный <script> ПОСЛЕ extras3 */
+(()=>{
+const E=esc,Q=s=>document.querySelector(s),z=(r,e,s)=>L==="ru"?r:L==="en"?e:s;
+Object.assign(D.ru,{permsS:"Права"});Object.assign(D.en,{permsS:"Rights"});Object.assign(D.et,{permsS:"Õigused"});
+const sy=document.createElement("style");sy.textContent=`.av{position:relative}.av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--g);border:2px solid var(--card)}
+.dl .nm{white-space:normal}.dl .nm .rt{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.ch .av,.dl .av{cursor:pointer}.chp{display:inline-flex;align-items:center;gap:6px;background:var(--inp);border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 3px;margin:3px;cursor:pointer;font-size:13px}.chp.off{opacity:.5}`;document.head.append(sy);
+
+/* ===== в сети ===== */
+let OM={};const onl=id=>OM[id]&&Date.now()-new Date(OM[id]).getTime()<60000,on=u=>u.id===ME.id||onl(u.id);
+const mark=()=>{document.querySelectorAll(".dl").forEach(d=>{const m=(d.getAttribute("onclick")||"").match(/openChat\('([^']+)'/),a=d.querySelector(".av");if(a&&m)a.classList.toggle("on",!!onl(m[1]))});const h=Q("#chh .av");if(h)h.classList.toggle("on",!!(PEER&&onl(PEER)))};
+new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+async function beat(){if(!ME||!T)return;try{if(!ME.px){ME.px=1;Object.assign(ME,await rpc("me_x"))}await rpc("ping");OM=await rpc("online_map")||{};mark()}catch{}}
+setInterval(beat,15000);setTimeout(beat,3000);
+const h0=home;home=function(){h0();homeOn()};
+async function homeOn(){try{const[U,m]=await Promise.all([rpc("chat_users"),rpc("online_map")]);OM=m||{};if(page!=="home")return;
+ const all=[{id:ME.id,name:ME.name||ME.username},...U].sort((a,b)=>(on(b)-on(a))||a.name.localeCompare(b.name)),n=all.filter(on).length;
+ $("v").insertAdjacentHTML("beforeend",`<h2 class="sec">🟢 ${z("Кто в сети","Who's online","Kes on online")} · ${n}/${all.length}</h2><div class="card">${all.map(u=>`<span class="chp ${on(u)?"":"off"}" data-pv="${u.id}">${av(u.name,24)}${E(u.name.split(" ")[0])}${on(u)?" 🟢":""}</span>`).join("")}</div>`)}catch{}}
+
+/* ===== XP: уровни и звания ===== */
+const lvOf=x=>{let L=1,s=100;while(x>=s){x-=s;L++;s+=50}return{L,cur:x,need:s}},
+ ttl=L=>[z("Новичок","Rookie","Algaja"),z("Ученик","Student","Õpilane"),z("Знаток","Expert","Asjatundja"),z("Эксперт","Pro","Ekspert"),z("Мастер","Master","Meister"),z("Легенда","Legend","Legend")][Math.min(5,Math.floor((L-1)/3))],
+ xpHTML=P=>{const v=lvOf(P.xp||0);return`<div class="k">${z("УРОВЕНЬ","LEVEL","TASE")} ${v.L} · ${ttl(v.L)}</div><div class="bar pg"><i style="width:${v.cur/v.need*100}%"></i></div><p class="mut" style="font-size:12px;margin:6px 0 0">${P.xp||0} XP · ${v.cur}/${v.need} · 🔥 ${P.streak||0}</p>`},
+ xp=(n,w)=>rpc("xp_add",{n:Math.max(1,Math.round(n)),why:w}).catch(()=>{}),
+ cTag=(n,c)=>n?`<span class="rt" style="background:${E(c)};color:#fff">${E(n)}</span>`:"",
+ EMJ=["🙂","😎","🤓","🦊","🐼","🐸","🦁","🐵","🐙","🚀","⚽","🎸","👾","🔥","🥚"];
+
+/* ===== профиль: свой (почта, XP) и чужой ===== */
+let PS=null;
+profile=function(){const nm=ME.name||ME.username;
+ $("v").innerHTML=`<h2 class="sec">${t("profile")}</h2><div class="grid"><div class="card"><div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:nowrap">${av(nm,68)}<div><h3 style="margin:0">${E(nm)}</h3><div class="mut">@${E(ME.username)}</div><div style="margin-top:6px">${rtag(ME.role)}${cTag(ME.rn,ME.rc)}${ME.sex?`<span class="rt">${ME.sex==="m"?"👦 "+t("gM"):"👧 "+t("gF")}</span>`:""}${ME.grp?`<span class="rt">👥 ${E(ME.grp)}</span>`:""}</div></div></div><div id="px" style="margin-top:14px"></div><label>✉️ ${z("Почта","Email","E-post")}</label><div class="row" style="flex-wrap:nowrap"><input id="pem" type="email" maxlength="80" value="${E(ME.email||"")}" style="margin:0"><button class="btn sm" onclick="X10.em()">💾</button></div></div>
+ <div class="card"><h3>🔑 ${t("pwH")}</h3><label>${t("curPw")}</label><input id="pp0" type="password" autocomplete="current-password"><label>${t("newPw")}</label><input id="pp1" type="password" autocomplete="new-password"><label>${t("repPw")}</label><input id="pp2" type="password" autocomplete="new-password"><button class="btn" onclick="changePw()">${t("save")}</button></div>
+ <div class="card"><h3>🎨 ${t("settings")}</h3><label>${t("langL")}</label><select onchange="setL(this.value)">${["et","ru","en"].map(x=>`<option value="${x}" ${x==L?"selected":""}>${{et:"Eesti",ru:"Русский",en:"English"}[x]}</option>`).join("")}</select><label>${t("themeL")}</label><select onchange="setTh(this.value)">${[["dark","dk"],["light","lt"],["gray","gr"]].map(([v,k])=>`<option value="${v}" ${v==TH?"selected":""}>${t(k)}</option>`).join("")}</select></div></div><div id="pxl"></div>`;own()};
+async function own(){let P,T3=[];try{await Promise.all([rpc("me_x").then(x=>Object.assign(ME,x)),rpc("prof_get").then(x=>P=x),rpc("xp_top").then(x=>T3=x)])}catch{return}if(page!=="profile")return;PS=P;
+ $("px").innerHTML=xpHTML(P)+`<div style="margin-top:10px">${EMJ.map(e=>`<button class="emo ${e===P.emoji?"on":""}" onclick="X10.emo('${e}')">${e}</button>`).join("")}</div><label>${z("Статус","Status","Staatus")}</label><div class="row" style="flex-wrap:nowrap"><input id="pst" maxlength="60" value="${E(P.status||"")}" style="margin:0"><button class="btn sm" onclick="X10.stat()">💾</button></div>`;$("pem").value=ME.email||"";
+ $("pxl").innerHTML=`<div class="card" style="margin-top:14px"><div class="k">🏅 ${z("РЕЙТИНГ XP","XP LEADERBOARD","XP EDETABEL")}</div>${T3.map((x,i)=>`<div class="row" data-pv="${x.uid}" style="padding:5px 0;cursor:pointer"><span>${i+1}. ${E(x.emoji)} ${E(x.name)}${onl(x.uid)?" 🟢":""}</span><b>${x.xp}</b></div>`).join("")}<p class="mut" style="font-size:12px;margin:8px 0 0">${z("XP: вход +10…31 (серия), квесты, игры, чат, опросы. Лимит за игры/чат — 80 XP в день.","XP: daily login, quests, games, chat, polls. Cap for games/chat: 80 XP/day.","XP: sisselogimine, ülesanded, mängud, vestlus.")}</p></div>`}
+document.addEventListener("click",e=>{
+ const a=e.target.closest(".dl .av");if(a){const m=(a.closest(".dl").getAttribute("onclick")||"").match(/openChat\('([^']+)'/);if(m){e.stopPropagation();X10.pv(m[1]);return}}
+ if(e.target.closest("#chh .av")&&PEER){e.stopPropagation();X10.pv(PEER);return}
+ const w=e.target.closest(".who span");if(w){const u=DLG.users.find(x=>x.name===w.textContent);if(u){e.stopPropagation();X10.pv(u.id);return}}
+ const d=e.target.closest("[data-pv]");if(d){e.stopPropagation();X10.pv(d.dataset.pv)}},true);
+
+/* ===== квесты: у каждого свои, только выполнимые ===== */
+const QP=[["chat","chat",0,"💬",[3,5,8],"Написать {n} сообщений в чате","Send {n} chat messages","Saada {n} sõnumit"],
+["play","play",0,"🎮",[2,3,5],"Сыграть в {n} игры","Play {n} games","Mängi {n} mängu"],
+["fb","fb",1,"🐤",[5,8,12],"Набрать {n} в Flappy Bird","Score {n} in Flappy Bird","Saa Flappy's {n}"],
+["snake","snake",1,"🐍",[4,7,10],"Съесть {n} яблок в Snake","Eat {n} apples in Snake","Söö {n} õuna"],
+["dino","dino",1,"🦖",[200,400,700],"Набрать {n} в Dino","Score {n} in Dino","Saa Dinos {n}"],
+["mt","mt",1,"➗",[5,8,12],"Решить {n} примеров за 30 с","Solve {n} sums in 30s","Lahenda {n} tehet"],
+["ttt","ttt",0,"❌",[1,1,2],"Победить бота в крестики-нолики ({n})","Beat the bot at tic-tac-toe ({n})","Võida bot ({n})"],
+["prof","prof",0,"👤",[1,2,3],"Посмотреть профили других ({n})","View others' profiles ({n})","Vaata profiile ({n})"],
+["vote","vote",0,"🗳️",[1],"Проголосовать в опросе","Vote in a poll","Hääleta"]];
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};let QC=null;const QD=new Set();
+async function getQ(){const iso=tallinn().iso;if(QC&&QC.d===iso&&Date.now()-QC.t<600000)return QC.l;let hp=false;try{hp=(await rpc("polls_list")).some(p=>p.active&&p.my==null)}catch{}
+ const pool=QP.filter(q=>q[0]!=="vote").map((q,i)=>({q,k:hash(ME.id+iso+i)})).sort((a,b)=>a.k-b.k).slice(0,4).map(x=>x.q);if(hp)pool.push(QP.find(q=>q[0]==="vote"));
+ const l=pool.map(q=>{const oi=hash(ME.id+iso+q[0])%q[4].length;return{q,n:q[4][oi],rw:10+oi*7+(q[2]?5:0)}});QC={d:iso,t:Date.now(),l};return l}
+async function qev(ev,sc){if(!ME)return;try{for(const x of await getQ()){const key=x.q[0]+QC.d;if(x.q[1]!==ev||QD.has(key)||(x.q[2]&&sc<x.n))continue;
+ const r=await rpc("quest_inc",{k_:x.q[0],n_:1,tg_:x.q[2]?1:x.n,rw_:x.rw});if(r&&r.done){QD.add(key);if(r.rw)toast("🎯 +"+r.rw+" XP")}}}catch{}}
+const r1=rpc;rpc=async function(n,a){const d=await r1(n,a);
+ if(n==="vote"){qev("vote");xp(3,"vote")}else if(n==="chat_send"){qev("chat");xp(1,"chat")}
+ else if(n==="score_submit"&&a&&a.g){const g=String(a.g).replace(/^fb\d$/,"fb");if(g==="ttt"){qev("ttt");xp(a.s*2,"ttt")}else if(["fb","snake","dino","mt"].includes(g)){qev(g,a.s);xp(Math.min(12,Math.ceil(a.s/(g==="dino"?150:2))),"game")}}
+ return d};
+const g5=X7.g;X7.g=k=>{if(ME.perms&&ME.perms.games===false&&ME.role!=="admin")return toast("🚫 "+z("Игры для тебя закрыты","Games are disabled for you","Mängud on suletud"));qev("play");g5(k)};
+const g4=go;go=function(p){return p==="quests"?qp2():g4(p)};
+async function qp2(){page="quests";["iv","cv","cv2"].forEach(k=>clearInterval(window[k]));$("v").className="wrap";drawTabs();$("outb").innerHTML=`<span class="o1">${t("out")}</span><span class="o2">⎋</span>`;scrollTo(0,0);
+ let l=[],P={},er="";try{l=await getQ();P=await rpc("quest_get")||{}}catch(e){er=e.message}if(page!=="quests")return;
+ $("v").innerHTML=`<h2 class="sec">🎯 ${t("quests")}</h2><p class="mut">${z("Твои задания на сегодня — у каждого свои","Your quests for today — different for everyone","Sinu tänased ülesanded")}</p>${er?`<p class="mut">${E(er)} (update10.sql?)</p>`:""}<div class="grid">${l.map(x=>{const p=P[x.q[0]]||{n:0,done:false},tg=x.q[2]?1:x.n;return`<div class="card" style="${p.done?"opacity:.6":""}"><div class="row"><h3 style="margin:0">${x.q[3]} ${E(z(x.q[5],x.q[6],x.q[7]).replace("{n}",x.n))}</h3><span class="tag">${p.done?"✅":"+"+x.rw+" XP"}</span></div><div class="bar pg"><i style="width:${Math.min(100,p.n/tg*100)}%"></i></div><p class="mut" style="margin:6px 0 0;font-size:13px">${p.n}/${tg}</p></div>`}).join("")}</div>`}
+
+/* ===== админ: персональные права ===== */
+const PM=[["staff",z("Права учителя","Teacher rights","Õpetaja õigused")],["chat",z("Чат","Chat","Vestlus")],["polls",z("Опросы","Polls","Hääletused")],["info",z("Info / Reisid","Info / Trips","Info / Reisid")],["quiz",z("Викторины","Quizzes","Viktoriinid")],["games",z("Игры","Games","Mängud")]];
+ADMS.push(["perms","permsS"]);
+const as2=aSite;aSite=function(){if(ADM!=="perms")return as2();setTimeout(fillPerms,30);return`<div class="card" id="pm"><p class="mut">…</p></div>`};
+async function fillPerms(){const el=$("pm");if(!el)return;try{const U=await rpc("perms_list");
+ el.innerHTML=`<h3>🛡️ ${t("permsS")}</h3><p class="mut" style="font-size:13px">${z("«По роли» — как обычно. ✔ — выдать, ✖ — отнять только этому человеку. Чтобы ученик видел кнопки учителя, выдай ему «Права учителя». Админа ограничить нельзя.","Default = by role. ✔ grant, ✖ revoke for this user only. Give a student «Teacher rights» to show teacher buttons. Admins can't be limited.","Vaikimisi = rolli järgi.")}</p><div class="scroll"><table><tr><th>${t("name")}</th>${PM.map(([k,n])=>`<th>${E(n)}</th>`).join("")}</tr>${U.map(u=>`<tr><td>${E(u.name)}</td>${PM.map(([k])=>{const v=u.perms&&u.perms[k];return`<td><select style="margin:0;width:auto" onchange="X10.ps('${u.id}','${k}',this.value)"><option value="">${z("по роли","default","vaikimisi")}</option><option value="true" ${v===true?"selected":""}>✔</option><option value="false" ${v===false?"selected":""}>✖</option></select></td>`}).join("")}</tr>`).join("")}</table></div>`}catch(e){el.innerHTML=`<p class="mut">${E(e.message)} (update10.sql?)</p>`}}
+
+/* ===== действия ===== */
+window.X10={
+ pv:id=>run(async()=>{const P=await rpc("prof_view",{uid:id});if(id!==ME.id)qev("prof");
+  const seen=P.seen?new Date(P.seen).toLocaleString("et-EE",{timeZone:"Europe/Tallinn",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+  modal(`<div class="row" style="justify-content:flex-start;gap:14px;flex-wrap:nowrap"><div style="font-size:46px">${E(P.emoji||"🙂")}</div><div><h3 style="margin:0">${E(P.name)}</h3><div class="mut">@${E(P.username)}</div><div style="margin-top:4px">${rtag(P.role)}${cTag(P.rn,P.rc)}${P.grp?`<span class="rt">👥 ${E(P.grp)}</span>`:""}</div></div></div><p style="margin:6px 0">${on({id})?"🟢 "+z("в сети","online","online"):"⚪ "+z("был(а) в сети","last seen","viimati")+": "+seen}</p>${xpHTML(P)}${P.status?`<p>💬 ${E(P.status)}</p>`:""}${P.email?`<p>✉️ <a href="mailto:${E(P.email)}" style="color:var(--a)">${E(P.email)}</a></p>`:""}<div class="row"><span></span><button class="btn s" onclick="closeModal()">${t("close")}</button></div>`)}),
+ em:()=>run(async()=>{await rpc("email_set",{e:$("pem").value});ME.email=$("pem").value.trim();toast(t("saved"))}),
+ emo:e=>run(async()=>{await rpc("prof_set",{e,s:PS.status||""});own()}),
+ stat:()=>run(async()=>{await rpc("prof_set",{e:PS.emoji,s:$("pst").value});toast(t("saved"))}),
+ ps:(u,p,v)=>run(async()=>{await rpc("perm_set",{uid:u,p,v});toast(t("saved"))})};
+})();
+  </script>
  <style>
 nav .wrap{width:min(1500px,100% - 28px)}
 nav .logo{font-size:0;padding:0 6px}
