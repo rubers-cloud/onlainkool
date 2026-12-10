@@ -776,7 +776,7 @@ const as1=aSite;aSite=function(){if(ADM!=="games")return as1();
  return`<div class="card"><h3>🎮 ${t("games")}</h3>${GL.map(([k,n])=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 16px 8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="go_${k}" ${offA(k)?"":"checked"} style="width:auto;margin:0"> ${n}</label>`).join("")}<br><button class="btn" onclick="X9.goff()">${t("save")}</button><h3 style="margin-top:20px">🏆 ${z("Сбросить рейтинг","Reset leaderboard","Lähtesta edetabel")}</h3><select id="gr">${LG().map(([k,n])=>`<option value="${k}">${E(n)}</option>`).join("")}</select><button class="btn d" onclick="X9.sreset()">${t("del")}</button></div>`};
 })();
  </script>
-/* extras4.js — отдельный <script> ПОСЛЕ extras3 */
+ <script>
 (()=>{
 const E=esc,Q=s=>document.querySelector(s),z=(r,e,s)=>L==="ru"?r:L==="en"?e:s;
 Object.assign(D.ru,{permsS:"Права"});Object.assign(D.en,{permsS:"Rights"});Object.assign(D.et,{permsS:"Õigused"});
