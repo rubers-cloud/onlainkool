@@ -645,6 +645,137 @@ let XID=null;setInterval(()=>{if(!ME){XID=null;return}if(XID===ME.id)return;XID=
 async function initX(){try{const r=await rpc("my_role");if(r){ME.rn=r.name;ME.rc=r.color}drawTabs()}catch{}try{const x=await rpc("xp_ping");if(x&&x.gained)toast(`🔥 +${x.gained} XP · ${z("серия","streak","seeria")} ${x.p.streak}`)}catch{}}
 })();
   </script>
+ <script>
+(()=>{
+const E=esc,Q=s=>document.querySelector(s),z=(r,e,s)=>L==="ru"?r:L==="en"?e:s,R=n=>Math.floor(Math.random()*n),ls=(k,d)=>localStorage.getItem(k)||d;
+Object.assign(D.ru,{quests:"Квесты"});Object.assign(D.en,{quests:"Quests"});Object.assign(D.et,{quests:"Ülesanded"});IC.quests="🎯";
+const sy=document.createElement("style");sy.textContent=`.xemo{display:flex;flex-wrap:wrap;gap:2px;padding:6px 8px;border-top:1px solid var(--line);max-height:120px;overflow:auto}.xemo button{background:none;border:0;font-size:22px;cursor:pointer;padding:2px 4px;border-radius:8px}.xemo button:hover{background:var(--inp)}.qd{opacity:.6}`;document.head.append(sy);
+let GID=0,KH=null;const G={},LS={};
+document.addEventListener("keydown",e=>{if(KH&&document.body.contains(KH.el)&&!/INPUT|TEXTAREA/.test(e.target.tagName))KH.f(e)});
+
+/* ===== рейтинг и квесты (сервер) ===== */
+const qi=(k,n)=>rpc("quest_inc",{k,n:n||1}).then(r=>{if(r&&r.done&&r.rw)toast("🎯 +"+r.rw+" XP")}).catch(()=>{}),
+ sub=(g,s,m)=>rpc("score_submit",{g,s:Math.round(s),m:m||"max"}).then(()=>$("lbl")&&X9.lb()).catch(()=>{}),
+ bs=k=>localStorage.getItem("b7c_"+k)||0,
+ fin=(k,s,low)=>{const o=+bs(k);if(!o||(low?s<o:s>o))localStorage.setItem("b7c_"+k,s);const e=$("sb2");if(e)e.textContent=bs(k);if(s>0)sub(k,s,low?"min":"max")},
+ sb1=(k)=>{const v=+bs(k);if(v&&LS[k]!==v){LS[k]=v;sub(k,v,"min")}};
+
+/* ===== роли рядом с основной ролью + кэш ролей ===== */
+let RM={},RT=0;const cm=(id,r)=>RM[id]?r+"~"+String(RM[id].n).replace(/[\s"'<>&~]/g,"\u00a0")+"~"+String(RM[id].c).replace(/[^#\w]/g,""):r;
+const r0=rpc;rpc=async function(n,a){const d=await r0(n,a);try{
+ if(["chat_list","chat_dialogs","chat_users"].includes(n)){if(Date.now()-RT>60000){RT=Date.now();try{RM=await r0("roles_map")||{}}catch{}}
+  if(n==="chat_list")d.forEach(m=>m.role=cm(m.uid,m.role));
+  else if(n==="chat_users")d.forEach(u=>u.role=cm(u.id,u.role));
+  else{d.users.forEach(u=>u.role=cm(u.id,u.role));(d.groups||[]).forEach(g=>(g.members||[]).forEach(u=>u.role=cm(u.id,u.role)))}}
+ else if(n==="vote")qi("vote");else if(n==="chat_send")qi("chat")}catch{}return d};
+const EM="🥚 🐣 🐔 🍳 😀 😂 🤣 😊 😍 😎 🤔 😅 😭 😡 🥳 😴 🙃 😜 🤯 🥶 👍 👎 👏 🙏 💪 👀 🔥 ❤️ 💔 ✨ 🎉 💯 ⭐ 🎮 📚 ✏️ 🍕 🍔 🍪 ☕ ⚽ 🎵 🐶 🐱 🦊 🐸 🌈 ☀️ ❄️".split(" ");
+new MutationObserver(()=>{
+ const f=Q(".cf");if(f&&!$("emb"))f.insertAdjacentHTML("afterbegin",`<button type="button" id="emb" class="btn s" style="width:44px;height:44px;border-radius:50%;padding:0;flex:none;font-size:20px" onclick="X9.emo()">🥚</button>`);
+ document.querySelectorAll('.rt[class*="~"]').forEach(e=>{const tk=[...e.classList].find(x=>x.includes("~"));if(!tk)return;const[c,n,col]=tk.replace(/^r-/,"").split("~");e.className="rt r-"+c;e.textContent=roleN(c);e.insertAdjacentHTML("afterend",`<span class="rt" style="background:${col};color:#fff">${E(n.replace(/\u00a0/g," "))}</span>`)})
+}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("dblclick",e=>{const b=e.target.closest("#cm .bb");if(b&&ME&&ME.role==="admin"&&confirm("🗑?"))run(async()=>{await rpc("chat_delete",{id_:+b.dataset.id});loadChat(1)})});
+
+/* ===== вкладка «Квесты» + подпись роли ===== */
+const dt0=drawTabs;drawTabs=function(){dt0();const b=m=>`<button class="${page==="quests"?"on":""}" onclick="go('quests')">${m?`<span class="ic">🎯</span>`:""}<span class="lb">${t("quests")}</span></button>`;
+ $("tabs").insertAdjacentHTML("beforeend",b(0));$("btabs").insertAdjacentHTML("beforeend",b(1));
+ const s=Q("#uchip small");if(s){s.removeAttribute("style");s.innerHTML=E(roleN(ME.role))+(ME.rn?` + <span style="color:${E(ME.rc||"")}">${E(ME.rn)}</span>`:"")}};
+const QL=()=>[["chat","💬",z("Написать 5 сообщений в чате","Send 5 chat messages","Saada 5 sõnumit"),5,15],["play","🎮",z("Сыграть в 3 игры","Play 3 games","Mängi 3 mängu"),3,20],["vote","🗳️",z("Проголосовать в опросе","Vote in a poll","Hääleta"),1,10],["fb","🐤",z("Набрать 10 в Flappy Bird","Score 10 in Flappy Bird","Saa Flappys 10"),1,25],["ttt","❌",z("Победить бота в крестики-нолики","Beat the bot at tic-tac-toe","Võida bot")+"",1,20]];
+async function qp(){page="quests";["iv","cv","cv2"].forEach(k=>clearInterval(window[k]));$("v").className="wrap";drawTabs();$("outb").innerHTML=`<span class="o1">${t("out")}</span><span class="o2">⎋</span>`;scrollTo(0,0);
+ let P={},er="";try{P=await rpc("quest_get")||{}}catch(e){er=e.message}if(page!=="quests")return;
+ $("v").innerHTML=`<h2 class="sec">🎯 ${t("quests")}</h2><p class="mut">${z("Квесты обновляются каждый день","Quests reset every day","Ülesanded uuenevad iga päev")}</p>${er?`<p class="mut">${E(er)} (update9.sql?)</p>`:""}<div class="grid">${QL().map(([k,i,n,tg,rw])=>{const p=P[k]||{n:0,done:false};return`<div class="card ${p.done?"qd":""}"><div class="row"><h3 style="margin:0">${i} ${E(n)}</h3><span class="tag">${p.done?"✅":"+"+rw+" XP"}</span></div><div class="bar pg"><i style="width:${Math.min(100,p.n/tg*100)}%"></i></div><p class="mut" style="margin:6px 0 0;font-size:13px">${p.n}/${tg}</p></div>`}).join("")}</div>`}
+
+/* ===== переходы и игры ===== */
+const g3=go;go=function(p){if(p==="quests")return qp();g3(p);if(p==="games"&&canOpen("games"))gx()};
+const GL=[["fb","🐤 Flappy"],["mt","➗ Math"],["rx","⚡ Reaction"],["mem","🧠 Memory"],["ttt","❌ Tic-tac-toe"],["snake","🐍 Snake"],["dino","🦖 Dino"]],
+ LG=()=>[["fb1","🐤 Flappy · "+z("Лёгкий","Easy","Lihtne")],["fb2","🐤 Flappy · "+z("Средний","Medium","Keskmine")],["fb3","🐤 Flappy · "+z("Сложный","Hard","Raske")],["snake","🐍 Snake"],["dino","🦖 Dino"],["ttt","❌ "+z("Победы (крестики-нолики)","Wins (tic-tac-toe)","Võidud")],["mt","➗ "+z("Математика","Math","Matemaatika")],["rx","⚡ "+z("Реакция (мс)","Reaction (ms)","Reaktsioon (ms)")],["mem","🧠 "+z("Память (ходы)","Memory (moves)","Mälu (käigud)")]],
+ offA=k=>(C.goff||[]).includes(k),off=k=>offA(k)&&ME.role!=="admin";
+function gx(){const gr=Q("#v .grid");if(!gr)return;
+ gr.insertAdjacentHTML("beforeend",[["ttt","❌",z("Крестики-нолики","Tic-tac-toe","Trips-traps-trull")],["snake","🐍","Snake"],["dino","🦖","Dino"]].map(([k,i,n])=>`<div class="card gc" onclick="X7.g('${k}')"><div>${i}</div><h3>${n}</h3><p class="mut">🏆 ${bs(k)||"—"}</p></div>`).join(""));
+ document.querySelectorAll("#v .gc").forEach(e=>{const k=((e.getAttribute("onclick")||"").match(/'(\w+)'/)||[])[1];if(offA(k)){e.style.opacity=.45;e.querySelector("h3").textContent+=" 🔒"}});
+ const a=$("ga");if(a)a.insertAdjacentHTML("afterend",`<div class="card" style="margin-top:14px"><div class="row"><h3 style="margin:0">🏆 ${z("Рейтинг","Leaderboard","Edetabel")}</h3><select id="lbs" style="width:auto;margin:0" onchange="X9.lb()">${LG().map(([k,n])=>`<option value="${k}">${E(n)}</option>`).join("")}</select></div><div id="lbl" style="margin-top:8px"></div></div>`);X9.lb()}
+const start=k=>{GID++;KH=null;clearInterval(window.iv);G[k]()},g0=X7.g;
+X7.g=k=>{if(off(k))return toast("🔧 "+z("Игра закрыта админом","Closed by admin","Mäng suletud"));qi("play");const a=$("ga");if(G[k]){a.hidden=false;start(k);a.scrollIntoView({behavior:"smooth"})}else g0(k)};
+const rz0=X7.rz,fl0=X7.flip;X7.rz=()=>{rz0();sb1("rx")};X7.flip=i=>{fl0(i);sb1("mem")};
+
+/* --- Flappy: 3 режима, режим запоминается, физика не зависит от FPS --- */
+const FM={1:{g:.2,f:-4.5,gap:170,sp:1.8},2:{g:.25,f:-4.9,gap:142,sp:2.2},3:{g:.3,f:-5.3,gap:120,sp:2.7}};
+G.fb=()=>{const id=GID,mi=+ls("fbm",2),m=FM[mi]||FM[2],a=$("ga"),nm=[z("Лёгкий","Easy","Lihtne"),z("Средний","Medium","Keskmine"),z("Сложный","Hard","Raske")];
+ a.innerHTML=`<div class="seg" style="margin-bottom:8px;display:flex;justify-content:center">${[1,2,3].map(i=>`<button class="${i===mi?"on":""}" onclick="X9.fm(${i})">${nm[i-1]}</button>`).join("")}</div><canvas id="c3" width="320" height="480" style="width:min(100%,320px);display:block;margin:auto;border-radius:14px;touch-action:none;cursor:pointer"></canvas><p class="mut" style="text-align:center;margin:8px 0 0">${z("Тап / пробел — взмах","Tap / space to flap","Puuduta / tühik")} · 🏆 <span id="sb2">${bs("fb"+mi)}</span></p>`;
+ const c=$("c3"),x=c.getContext("2d");let y,v,P,s,st,last;const init=()=>{y=220;v=0;P=[];s=0;st=0;last=performance.now()};init();
+ const flap=()=>{if(st===2)return init();st=1;v=m.f};c.onpointerdown=e=>{e.preventDefault();flap()};KH={el:c,f:e=>{if(e.code==="Space"){e.preventDefault();flap()}}};
+ const loop=now=>{if(id!==GID||!document.body.contains(c))return;const d=Math.min(2,(now-last)/16.67);last=now;
+  if(st===1){v=Math.min(v+m.g*d,6.5);y+=v*d;if(!P.length||P[P.length-1].x<130)P.push({x:330,h:70+R(328-m.gap),p:0});P.forEach(p=>p.x-=m.sp*d);P=P.filter(p=>p.x>-60);
+   P.forEach(p=>{if(!p.p&&p.x+52<58){p.p=1;s++}if(p.x<80&&p.x+52>60&&(y-11<p.h||y+11>p.h+m.gap))st=2});
+   if(y>468||y<11)st=2;
+   if(st===2){fin("fb"+mi,s);if(s>+bs("fb"))localStorage.setItem("b7c_fb",s);if(s>0)rpc("xp_add",{n:Math.min(s,30),why:"fb"}).catch(()=>{});if(s>=10)qi("fb")}}
+  x.fillStyle="#70c5ce";x.fillRect(0,0,320,480);x.fillStyle="#2e9b3a";P.forEach(p=>{x.fillRect(p.x,0,52,p.h);x.fillRect(p.x,p.h+m.gap,52,480)});x.fillStyle="#ded895";x.fillRect(0,468,320,12);
+  x.font="26px serif";x.textAlign="center";x.save();x.translate(70,y);x.rotate(Math.max(-.5,Math.min(1,v/9)));x.fillText("🐤",0,9);x.restore();
+  x.fillStyle="#fff";x.font="bold 34px Onest,sans-serif";x.fillText(s,160,60);
+  if(st!==1){x.fillStyle="#0007";x.fillRect(40,190,240,90);x.fillStyle="#fff";x.font="bold 20px Onest,sans-serif";x.fillText(st?z("Конец · тап","Game over · tap","Läbi · puuduta"):z("Тап — старт","Tap to start","Puuduta"),160,242)}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+
+/* --- Snake --- */
+G.snake=()=>{const id=GID,a=$("ga"),N=15,S=20,DV={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
+ a.innerHTML=`<canvas id="c3" width="300" height="300" style="width:min(100%,300px);display:block;margin:auto;border-radius:12px;touch-action:none"></canvas><div class="row" style="justify-content:center;margin-top:8px">${[["l","◀"],["u","▲"],["d","▼"],["r","▶"]].map(([d,i])=>`<button class="btn s" onclick="X9.dir('${d}')">${i}</button>`).join("")}</div><p class="mut" style="text-align:center;margin:6px 0 0">🏆 <span id="sb2">${bs("snake")}</span></p>`;
+ const c=$("c3"),x=c.getContext("2d");let sn,dr,nd,f,sc,al;const nf=()=>{do{f=[R(N),R(N)]}while(sn.some(p=>p[0]===f[0]&&p[1]===f[1]))},init=()=>{sn=[[7,7],[6,7],[5,7]];dr=nd=[1,0];sc=0;al=1;nf()};init();
+ X9.dir=d=>{const v=DV[d];if(!al)return init();if(v[0]!==-dr[0]||v[1]!==-dr[1])nd=v};
+ KH={el:c,f:e=>{const m={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d",a:"l",d:"r",w:"u",s:"d"}[e.key];if(m){e.preventDefault();X9.dir(m)}}};
+ c.onpointerdown=e=>{c._s=[e.clientX,e.clientY]};c.onpointerup=e=>{const s=c._s;if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1];if(Math.max(Math.abs(dx),Math.abs(dy))<20){if(!al)init();return}X9.dir(Math.abs(dx)>Math.abs(dy)?dx>0?"r":"l":dy>0?"d":"u")};
+ const tk=setInterval(()=>{if(id!==GID||!document.body.contains(c))return clearInterval(tk);
+  if(al){dr=nd;const h=[sn[0][0]+dr[0],sn[0][1]+dr[1]];if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(p=>p[0]===h[0]&&p[1]===h[1])){al=0;fin("snake",sc)}else{sn.unshift(h);if(h[0]===f[0]&&h[1]===f[1]){sc++;nf()}else sn.pop()}}
+  x.fillStyle="#0d1326";x.fillRect(0,0,300,300);x.fillStyle="#ff6b7a";x.fillRect(f[0]*S+2,f[1]*S+2,S-4,S-4);sn.forEach((p,i)=>{x.fillStyle=i?"#33d6a0":"#6d7cff";x.fillRect(p[0]*S+1,p[1]*S+1,S-2,S-2)});
+  x.fillStyle="#fff";x.font="bold 16px Onest,sans-serif";x.textAlign="left";x.fillText(sc,8,18);if(!al){x.textAlign="center";x.fillText(z("Конец · тап","Game over · tap","Läbi · puuduta"),150,150)}},110)};
+
+/* --- Dino --- */
+G.dino=()=>{const id=GID,a=$("ga");a.innerHTML=`<canvas id="c3" width="600" height="170" style="width:100%;display:block;border-radius:12px;background:var(--inp);touch-action:none;cursor:pointer"></canvas><p class="mut" style="text-align:center;margin:8px 0 0">${z("Тап / пробел / ↑ — прыжок","Tap / space / ↑ to jump","Puuduta / tühik / ↑")} · 🏆 <span id="sb2">${bs("dino")}</span></p>`;
+ const c=$("c3"),x=c.getContext("2d");let y,vy,O,sp,sc,st,nx,last=performance.now();const init=()=>{y=0;vy=0;O=[];sp=6;sc=0;st=0;nx=450;last=performance.now()};init();
+ const jump=()=>{if(st===2)return init();st=1;if(y===0)vy=11.5};c.onpointerdown=e=>{e.preventDefault();jump()};KH={el:c,f:e=>{if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();jump()}}};
+ const loop=now=>{if(id!==GID||!document.body.contains(c))return;const d=Math.min(2,(now-last)/16.67);last=now;
+  if(st===1){vy-=.6*d;y=Math.max(0,y+vy*d);if(y===0)vy=0;sp+=.003*d;sc+=sp*d/8;O.forEach(o=>o.x-=sp*d);O=O.filter(o=>o.x>-40);nx-=sp*d;if(nx<=0){O.push({x:620});nx=300+R(280)+sp*25}
+   if(O.some(o=>o.x<64&&o.x+26>46&&y<28)){st=2;fin("dino",Math.floor(sc))}}
+  x.clearRect(0,0,600,170);x.strokeStyle="#8f9bbd";x.beginPath();x.moveTo(0,140);x.lineTo(600,140);x.stroke();x.font="34px serif";x.textAlign="left";x.fillText("🦖",36,140-y);O.forEach(o=>x.fillText("🌵",o.x,140));
+  x.fillStyle="#8f9bbd";x.font="bold 18px Onest,sans-serif";x.fillText(Math.floor(sc),530,28);if(st!==1){x.textAlign="center";x.fillText(st?z("Конец · тап","Game over · tap","Läbi · puuduta"):z("Тап — старт","Tap to start","Puuduta"),300,80)}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+
+/* --- Математика: примеры проще, сложность растёт с очками --- */
+G.mt=()=>{const id=GID,a=$("ga");let s=0,tm=30,ans;
+ const q=()=>{const k=s<5?0:s<12?1:2;let A,B,o=["+","−","×"][R(k?3:2)];
+  if(o==="×"){A=2+R(k>1?8:4);B=2+R(k>1?5:4);ans=A*B}else{const M=[10,20,50][k];A=1+R(M);B=1+R(M);if(o==="−"&&B>A)[A,B]=[B,A];ans=o==="+"?A+B:A-B}
+  a.innerHTML=`<div class="row"><b>⏱ <span id="mtt">${tm}</span></b><b>⭐ ${s}</b></div><div class="rs" style="color:var(--ink)">${A} ${o} ${B}</div><input id="mi" type="number" inputmode="numeric" onkeydown="if(event.key==='Enter')X9.ma()" style="text-align:center;font-size:24px"><button class="btn" style="width:100%" onclick="X9.ma()">OK</button>`;const i=$("mi");i&&i.focus()};
+ X9.ma=()=>{const v=$("mi");if(!v)return;if(v.value!==""&&+v.value===ans)s++;q()};q();
+ const tk=setInterval(()=>{if(id!==GID||!$("mtt"))return clearInterval(tk);tm--;$("mtt").textContent=tm;if(tm<=0){clearInterval(tk);fin("mt",s);a.innerHTML=`<div class="rs">${s}</div><p style="text-align:center">🏆 ${bs("mt")}</p><div style="text-align:center"><button class="btn" onclick="X7.g('mt')">↺</button></div>`}},1000)};
+
+/* --- Крестики-нолики: 2 игрока / лёгкий бот / сложный бот --- */
+const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],
+ win=b=>{for(const[p,q,r]of WL)if(b[p]&&b[p]===b[q]&&b[p]===b[r])return b[p];return b.every(Boolean)?"D":""},
+ mm=(b,t)=>{const w=win(b);if(w)return w==="O"?1:w==="X"?-1:0;let best=t==="O"?-2:2;for(let i=0;i<9;i++)if(!b[i]){b[i]=t;const s=mm(b,t==="O"?"X":"O");b[i]="";best=t==="O"?Math.max(best,s):Math.min(best,s)}return best};
+let TT;
+const bot=()=>{const e=[...Array(9).keys()].filter(i=>!TT.b[i]);if(TT.m==="easy"||Math.random()<.1)return e[R(e.length)];let bsc=-2,mv=[];for(const i of e){TT.b[i]="O";const s=mm(TT.b,"X");TT.b[i]="";if(s>bsc){bsc=s;mv=[i]}else if(s===bsc)mv.push(i)}return mv[R(mv.length)]};
+const tdr=()=>{const T=TT,w=win(T.b),msg=w==="D"?z("Ничья","Draw","Viik"):w?(T.m==="2p"?"🏁 "+w+" "+z("победил","wins","võitis"):w==="X"?"🎉 "+z("Ты победил!","You win!","Sa võitsid!"):"🤖 "+z("Бот победил","Bot wins","Bot võitis")):z("Ход","Turn","Käik")+": "+T.t;
+ $("ga").innerHTML=`<div class="seg" style="margin-bottom:10px">${[["2p","👥 "+z("2 игрока","2 players","2 mängijat")],["easy","🤖 "+z("Лёгкий","Easy","Lihtne")],["hard","🤖 "+z("Сложный","Hard","Raske")]].map(([k,n])=>`<button class="${T.m===k?"on":""}" onclick="X9.tm('${k}')">${n}</button>`).join("")}</div><div class="mg" style="max-width:240px;grid-template-columns:repeat(3,1fr)">${T.b.map((v,i)=>`<button class="mc" onclick="X9.tc(${i})" style="color:${v==="X"?"var(--a)":"var(--r)"}">${v}</button>`).join("")}</div><p style="text-align:center;font-weight:700">${msg}</p><div style="text-align:center"><button class="btn s sm" onclick="X9.tm()">↺</button></div>`};
+G.ttt=()=>{TT={m:ls("ttm","hard"),b:Array(9).fill(""),t:"X",over:0};tdr()};
+
+/* ===== действия ===== */
+window.X9={
+ fm:i=>{localStorage.setItem("fbm",i);start("fb")},
+ tm:k=>{if(k)localStorage.setItem("ttm",k);G.ttt()},
+ tc:i=>{const T=TT;if(T.over||T.b[i]||(T.m!=="2p"&&T.t==="O"))return;T.b[i]=T.t;
+  const chk=()=>{const w=win(T.b);if(w){T.over=1;if(T.m!=="2p"&&w==="X"){sub("ttt",T.m==="easy"?1:3,"add");qi("ttt")}return 1}};
+  if(!chk()){T.t=T.t==="X"?"O":"X";if(T.m!=="2p"){tdr();setTimeout(()=>{if(T!==TT||T.over)return;T.b[bot()]="O";if(!chk())T.t="X";tdr()},350);return}}tdr()},
+ lb:()=>run(async()=>{const g=$("lbs").value,T3=await rpc("score_top",{g});$("lbl").innerHTML=T3.map((x,i)=>`<div class="row" style="padding:4px 0"><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${E(x.emoji||"🙂")} ${E(x.name)}</span><b>${x.score}</b></div>`).join("")||`<p class="mut">—</p>`}),
+ emo:()=>{const p=$("emp");if(p)return p.remove();Q(".cf").insertAdjacentHTML("beforebegin",`<div id="emp" class="xemo">${EM.map(e=>`<button type="button" onclick="X9.ins('${e}')">${e}</button>`).join("")}</div>`)},
+ ins:e=>{const i=$("cin"),p=i.selectionStart??i.value.length,q=i.selectionEnd??p;i.value=i.value.slice(0,p)+e+i.value.slice(q);i.focus();i.setSelectionRange(p+e.length,p+e.length)},
+ goff:()=>run(async()=>{const o=GL.filter(([k])=>!$("go_"+k).checked).map(([k])=>k);await set("goff",o);C.goff=o;toast(t("saved"))}),
+ sreset:()=>confirm(t("delQ"))&&run(async()=>{await rpc("score_reset",{g:$("gr").value});toast(t("ok"))}),
+ cls:()=>run(async()=>{const U=await rpc("chat_users");$("wn").value=U.filter(u=>u.role.split("~")[0]==="student").map(u=>u.name).join("\n");$("wn").dispatchEvent(new Event("input"))})};
+X7.cls=X9.cls;
+
+/* ===== админ: вкладка «Игры» (закрыть любую игру, сбросить рейтинг) ===== */
+ADMS.push(["games","games"]);
+const as1=aSite;aSite=function(){if(ADM!=="games")return as1();
+ return`<div class="card"><h3>🎮 ${t("games")}</h3>${GL.map(([k,n])=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 16px 8px 0;font-size:14px;color:var(--ink)"><input type="checkbox" id="go_${k}" ${offA(k)?"":"checked"} style="width:auto;margin:0"> ${n}</label>`).join("")}<br><button class="btn" onclick="X9.goff()">${t("save")}</button><h3 style="margin-top:20px">🏆 ${z("Сбросить рейтинг","Reset leaderboard","Lähtesta edetabel")}</h3><select id="gr">${LG().map(([k,n])=>`<option value="${k}">${E(n)}</option>`).join("")}</select><button class="btn d" onclick="X9.sreset()">${t("del")}</button></div>`};
+})();
+ </script>
  <style>
 nav .wrap{width:min(1500px,100% - 28px)}
 nav .logo{font-size:0;padding:0 6px}
